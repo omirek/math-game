@@ -3,205 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <title>MathDefend</title>
-  <style>
-       /* Basic Reset & Body Layout */
-    body {
-        margin: 0;
-        overflow: hidden; /* Prevent scrollbars on body */
-        font-family: sans-serif;
-        display: flex; /* Use Flexbox for layout */
-        height: 100vh; /* Full viewport height */
-        background-color: #f0f0f0; /* Background for area outside canvas */
-    }
-
-    /* Sidebar Styling */
-    #sidebar {
-        width: 280px; /* Width of the sidebar */
-        padding: 15px;
-        background-color: #e8e8e8;
-        border-right: 2px solid #ccc;
-        display: flex;
-        flex-direction: column; /* Stack elements vertically */
-        height: 100vh; /* Full height */
-        box-sizing: border-box; /* Include padding in width/height */
-        overflow-y: auto; /* Add scroll if content overflows */
-    }
-
-    /* Info Panel Styling */
-    #infoPanel {
-        border-bottom: 1px solid #ccc;
-        padding-bottom: 15px;
-        margin-bottom: 15px;
-        text-align: center;
-    }
-    #waveStatus {
-        margin-bottom: 10px;
-        font-size: 18px;
-        font-weight: bold;
-        color: #333;
-    }
-    #scoreDisplay, #unitCountDisplay {
-        font-size: 16px;
-        margin-bottom: 5px;
-    }
-
-    /* Solving Panel Styling */
-    #mathProblem {
-        border-bottom: 1px solid #ccc;
-        padding-bottom: 20px;
-        margin-bottom: 20px;
-        text-align: center;
-    }
-    #mathForm span:first-child { /* Target the "X op Y = ?" part */
-        display: block; /* Make it take its own line */
-        font-size: 24px; /* Larger math problem */
-        font-weight: bold;
-        margin-bottom: 10px;
-    }
-     #mathForm span + span { /* Target the Bonus span */
-        font-size: 16px; /* Keep bonus text normal size */
-        margin-left: 5px !important;
-     }
-      #answerInput {
-        display: block;       /* Keep as block */
-        width: 90%;           /* INCREASED: Make it wider (adjust % as needed) */
-        margin: 15px auto;    /* Keeps vertical margin & centers horizontally */
-        padding: 12px;        /* Adjust padding if needed */
-        font-size: 24px;      /* INCREASED: Slightly larger font */
-        text-align: center;   /* Keep text centered */
-        box-sizing: border-box;
-
-        /* --- START NEW STYLES --- */
-        border: none;                           /* Remove the default border */
-        border-bottom: 2px solid #aaa;       /* Add a subtle bottom border instead */
-        outline: none;                          /* Remove the focus outline */
-        background-color: #fdfdfd;           /* Slightly off-white background */
-        border-radius: 0;                       /* Remove rounding for a flatter look */
-
-        /* Hide spinner arrows for Webkit browsers (Chrome, Safari, Edge) */
-        -webkit-appearance: none;
-        margin: 15px auto; /* Re-declare margin just in case */ /* Re-added margin: auto for centering */
-
-        /* Hide spinner arrows for Firefox */
-        -moz-appearance: textfield;
-        /* --- END NEW STYLES --- */
-    }
-
-    /* Optional: Style on focus */
-    #answerInput:focus {
-        border-bottom-color: #3498db; /* Change bottom border color on focus */
-    }
-
-    /* Hide spinner arrows specifically (more robust for Webkit) */
-    #answerInput::-webkit-outer-spin-button,
-    #answerInput::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    #mathForm button[type="submit"] { /* Style the submit button */
-        padding: 8px 25px;
-        font-size: 16px;
-        cursor: pointer;
-        margin-top: 5px;
-    }
-
-
-    /* Controls Panel Styling */
-    #controls {
-        display: flex;
-        flex-direction: column; /* Stack buttons vertically */
-        gap: 10px; /* Space between buttons */
-    }
-    #controls button {
-        padding: 12px 5px; /* More padding vertically */
-        font-size: 14px;
-        cursor: pointer;
-        border: 1px solid #aaa;
-        background-color: #f9f9f9;
-        border-radius: 4px;
-        text-align: center;
-    }
-     #controls button:hover {
-         background-color: #eee;
-     }
-     #upgradeCapButton { /* Keep gold style */
-         background-color: gold !important;
-         font-weight: bold;
-     }
-     #upgradeCapButton:hover {
-         background-color: #e6c300 !important;
-     }
-
-         #correctAnswerOverlay {
-      display: none; /* Start hidden */
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: rgba(0, 0, 0, 0.75); /* Slightly less dark than game over? */
-      color: white;
-      z-index: 9; /* Below Game Over (10), above everything else */
-
-      /* Flexbox for centering the message */
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 20px;
-      box-sizing: border-box;
-    }
-
-    #correctAnswerMessage {
-        background-color: rgba(200, 50, 50, 0.8); /* Reddish background */
-        padding: 30px 40px;
-        border-radius: 10px;
-        font-size: 28px; /* Large font */
-        font-weight: bold;
-        border: 2px solid #fff;
-        max-width: 80%;
-    }
-	  
-    /* Canvas Styling */
-    canvas#gameCanvas {
-        display: block; /* Remove extra space below */
-        background: #f0f0f0;
-        /* Flex grow takes remaining space, but width/height attributes take precedence */
-        /* We control size via attributes mainly */
-        /* Remove auto margins if they existed */
-        /* Add border if desired */
-        border-left: 2px solid #ccc; /* Optional: border between sidebar and canvas */
-    }
-
-    /* Game Over Screen Styling */
-    #gameOverScreen {
-      display: none; /* Start hidden */
-      /* Flex properties for centering (keep from previous fix) */
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      /* Full screen overlay (keep from previous fix) */
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: rgba(0, 0, 0, 0.85);
-      color: white;
-      font-size: 24px;
-      text-align: center;
-      padding: 20px;
-      z-index: 10;
-      box-sizing: border-box;
-      overflow-y: auto;
-    }
-    /* Styles for children of gameOverScreen (keep from previous fix) */
-    #gameOverScreen h2 { margin-top: 0; margin-bottom: 15px; font-size: 36px; }
-    #gameOverScreen p { margin: 10px 0; }
-    #highScoreListContainer { max-width: 400px; width: 90%; margin-top: 20px; text-align: left; border: 1px solid #555; padding: 15px; background-color: rgba(20, 20, 20, 0.5); border-radius: 5px; }
-    #highScoreListContainer h3 { margin-top: 0; text-align: center; }
-    #highScoreListContainer ol { padding-left: 25px; margin-bottom: 0; }
-    #highScoreListContainer li { margin-bottom: 5px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
    <!-- Firebase v9+ Modular SDK -->
     <!-- Core App Module (You already have this) -->
     <script type="module">
@@ -231,42 +34,109 @@ const firebaseConfig = {
     <script type="module" src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js"></script>
 	    
 </head>
- <!-- START SIDEBAR -->
+<body>
     <div id="sidebar">
-
-        <!-- Info Section -->
-        <div id="infoPanel">
-            <div id="waveStatus">Game Starting...</div>
-            <div id="scoreDisplay">
-                🪙 Gold: <span id="score">0</span>   
-                📈 Score: <span id="mathScore">0</span>
+        <header class="brand">
+            <div class="brand-mark" aria-hidden="true">MD</div>
+            <div>
+                <h1>MathDefend</h1>
+                <p>Castle command</p>
             </div>
-            <div id="armyCountDisplay">Units: 0 / ?</div>
+        </header>
+
+        <div id="infoPanel">
+            <div class="wave-summary">
+                <div class="panel-kicker">
+                    <span>Wave status</span>
+                    <span class="live-indicator">Live defense</span>
+                </div>
+                <div id="waveStatus">Game Starting...</div>
+                <div class="difficulty-status-row">
+                    <div id="difficultyStatus" aria-live="polite">Difficulty: Easy</div>
+                    <div id="difficultyMeter" class="difficulty-meter" role="meter" aria-label="Adaptive difficulty" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+            <div id="wavePreview" aria-live="polite"></div>
+            <div id="scoreDisplay">
+                <div class="resource-card gold">
+                    <span class="resource-label">Gold</span>
+                    <span class="resource-value">
+                        <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M15 8.5c-1-.9-5-.8-5 .9 0 2.4 5 1.1 5 3.8 0 1.9-3.5 2.7-6 .8M12 6.5v11"></path></svg>
+                        <span id="score">0</span>
+                    </span>
+                </div>
+                <div class="resource-card score">
+                    <span class="resource-label">Score</span>
+                    <span class="resource-value">
+                        <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 3Z"></path></svg>
+                        <span id="mathScore">0</span>
+                    </span>
+                </div>
+            </div>
         </div>
 
-        <!-- Solving Section -->
-        <div id="mathProblem"> <!-- Renamed from mathProblem for clarity -->
+        <section id="armyCapacityCard" class="capacity-card" aria-label="Army capacity">
+            <div class="section-heading">
+                <span class="capacity-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v5c0 4.5-3.3 7.8-8 10-4.7-2.2-8-5.5-8-10V6l8-3Z"></path><path d="M8.5 12h7M12 8.5v7"></path></svg>
+                    Army capacity
+                </span>
+                <strong id="armyCountDisplay">0 / 10</strong>
+            </div>
+            <div class="capacity-track" role="progressbar" aria-label="Army capacity used" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                <span id="armyCapacityFill"></span>
+            </div>
+            <p id="armyCapacityMessage">10 deployment slots available.</p>
+        </section>
+
+        <section id="mathProblem" aria-label="Math challenge">
              <form id="mathForm">
-                 <!-- Content generated by JS -->
+                 <!-- Question content is generated by JavaScript. -->
             </form>
-        </div>
+        </section>
 
-        <!-- Buttons Section -->
         <div id="controls">
-            <button onclick="spawnUnit('melee')">Spawn [M]elee (Cost: 10)</button>
-            <button onclick="spawnUnit('archer')">Spawn [A]rcher (Cost: 15)</button>
-            <button onclick="spawnUnit('mage')">Spawn Ma[G]e (Cost: 30)</button>
-            <button id="spawnChampionBtn" onclick="spawnChampion()">Spawn [C]hampion (Cost: 200)</button> <!-- Initial text -->
-            <button id="upgradeCapButton" onclick="upgradeArmyCap()" style="background-color: gold;">
-                [U]pgrade Cap (<span id="capBefore">10</span> -> <span id="capAfter">15</span>) (Cost: <span id="capCost">75</span>)
+            <div class="section-heading controls-heading"><span>Deploy units</span><span>Spend gold</span></div>
+            <button class="unit-melee" type="button" data-unit-type="melee" onclick="spawnUnit('melee')">
+                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 7 3v5c0 4-2.8 7.2-7 10-4.2-2.8-7-6-7-10V6l7-3Z"></path><path d="M12 7v9m-3-3 3 3 3-3"></path></svg></span>
+                <span class="unit-button-copy"><span class="unit-button-title">Footman <kbd>M</kbd></span><span class="unit-button-meta">Reliable frontline</span></span>
+                <span class="unit-cost"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M15 8.5c-1-.9-5-.8-5 .9 0 2.4 5 1.1 5 3.8 0 1.9-3.5 2.7-6 .8M12 6.5v11"></path></svg>10 gold</span>
+            </button>
+            <button class="unit-archer" type="button" data-unit-type="archer" onclick="spawnUnit('archer')">
+                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3c8 2 8 16 0 18M6 3l12 18"></path><path d="m13 8 5-1-1 5M8 12h7"></path></svg></span>
+                <span class="unit-button-copy"><span class="unit-button-title">Archer <kbd>A</kbd></span><span class="unit-button-meta">Ranged support</span></span>
+                <span class="unit-cost"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M15 8.5c-1-.9-5-.8-5 .9 0 2.4 5 1.1 5 3.8 0 1.9-3.5 2.7-6 .8M12 6.5v11"></path></svg>15 gold</span>
+            </button>
+            <button class="unit-mage" type="button" data-unit-type="mage" onclick="spawnUnit('mage')">
+                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"></path><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path></svg></span>
+                <span class="unit-button-copy"><span class="unit-button-title">Mage <kbd>G</kbd></span><span class="unit-button-meta">Area control</span></span>
+                <span class="unit-cost"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M15 8.5c-1-.9-5-.8-5 .9 0 2.4 5 1.1 5 3.8 0 1.9-3.5 2.7-6 .8M12 6.5v11"></path></svg>50 gold</span>
+            </button>
+            <button id="spawnChampionBtn" class="unit-champion" type="button" onclick="spawnChampion()">
+                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z"></path><path d="M7 16h10"></path></svg></span>
+                <span class="unit-button-copy"><span class="unit-button-title">Champion <kbd>C</kbd></span><span class="unit-button-meta">Elite · one at a time</span></span>
+                <span class="unit-cost"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M15 8.5c-1-.9-5-.8-5 .9 0 2.4 5 1.1 5 3.8 0 1.9-3.5 2.7-6 .8M12 6.5v11"></path></svg><span id="championCost">300</span> gold</span>
+            </button>
+            <button id="upgradeCapButton" class="unit-upgrade" type="button" onclick="upgradeArmyCap()">
+                <span class="unit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 4.5-3.3 7.8-8 10-4.7-2.2-8-5.5-8-10V6l8-3Z"></path><path d="M12 8v8m-4-4h8"></path></svg></span>
+                <span class="button-action-copy">Expand army <small><span id="capBefore">10</span> → <span id="capAfter">15</span> slots · U</small></span>
+                <span class="button-price"><span id="capCost">75</span><small>gold</small></span>
             </button>
         </div>
-
     </div>
-    <!-- END SIDEBAR -->
 
-    <!-- GAME CANVAS -->
-    <canvas id="gameCanvas" width="800" height="500"></canvas> <!-- Adjust width/height if needed -->
+    <main class="battlefield">
+        <div class="battlefield-topbar">
+            <span class="battlefield-title">The frontier</span>
+            <span class="battlefield-hint">Defend the keep · Answer to earn gold</span>
+        </div>
+        <div class="arena-frame">
+            <canvas id="gameCanvas" width="800" height="500" aria-label="Battlefield game view"></canvas>
+        </div>
+        <div class="battlefield-footnote">Command your army · Protect the castle</div>
+    </main>
 
       <div id="correctAnswerOverlay">
         <div id="correctAnswerMessage">
@@ -276,6 +146,30 @@ const firebaseConfig = {
 	
     <!-- GAME OVER SCREEN (remains outside sidebar) -->
     <div id="gameOverScreen">Game Over!<br/><span>Final Score: 0</span></div>
+
+    <div id="cheatConsole" class="cheat-console" role="dialog" aria-modal="true" aria-labelledby="cheatConsoleTitle" aria-hidden="true" hidden>
+        <section class="cheat-console-panel">
+            <header class="cheat-console-header">
+                <div>
+                    <p class="cheat-console-kicker">Local testing only</p>
+                    <h2 id="cheatConsoleTitle">Developer console</h2>
+                </div>
+                <button id="cheatConsoleClose" class="cheat-console-close" type="button" aria-label="Close developer console">×</button>
+            </header>
+            <div id="cheatConsoleOutput" class="cheat-console-output" role="log" aria-live="polite">
+                <p>Type <code>help</code> to list available commands.</p>
+            </div>
+            <form id="cheatCommandForm" class="cheat-console-form">
+                <label for="cheatCommandInput">Command</label>
+                <div class="cheat-console-input-row">
+                    <span aria-hidden="true">›</span>
+                    <input id="cheatCommandInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gold 500" aria-label="Enter a cheat command">
+                    <button type="submit">Run</button>
+                </div>
+                <p class="cheat-console-hint">F2 toggle · Esc close · Changes are not saved</p>
+            </form>
+        </section>
+    </div>
 
   <script type="module">	
      // --- START FIREBASE V9+ SETUP ---
@@ -306,6 +200,7 @@ const CHAMPION_RADIUS = 15;
 const CHAMPION_COLOR = '#FFD700'; // Gold
 const CHAMPION_MAX_HP = 600;
 const CHAMPION_SPEED = 0.7; // Slowest
+const UNIT_MOVEMENT_MULTIPLIER = 0.8;
 const CHAMPION_ATTACK_DAMAGE = 12;
 const CHAMPION_ATTACK_COOLDOWN = 55; // Frames
 const CHAMPION_ATTACK_RANGE = 40;
@@ -334,6 +229,45 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
 	  
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const tinyDungeonAtlas = new Image();
+    let tinyDungeonAtlasLoaded = false;
+    tinyDungeonAtlas.addEventListener('load', () => {
+        tinyDungeonAtlasLoaded = true;
+        renderWavePreviewSprites();
+    });
+    tinyDungeonAtlas.addEventListener('error', () => {
+        console.error('Unable to load Tiny Dungeon sprite atlas from assets/tiny-dungeon/tilemap.png.');
+    });
+    tinyDungeonAtlas.src = 'assets/tiny-dungeon/tilemap.png';
+    const tinyTownAtlas = new Image();
+    let tinyTownAtlasLoaded = false;
+    let battlefieldBackgroundCanvas = null;
+    tinyTownAtlas.addEventListener('load', () => {
+        tinyTownAtlasLoaded = true;
+        initializeBattlefieldBackground();
+    });
+    tinyTownAtlas.addEventListener('error', () => {
+        console.error('Unable to load Tiny Town atlas from assets/tiny-town/tilemap.png.');
+    });
+    tinyTownAtlas.src = 'assets/tiny-town/tilemap.png';
+    const GAME_PALETTE = {
+        health: '#70d6a2',
+        warning: '#f3c969',
+        critical: '#ff8e83',
+        mana: '#84baff',
+        barTrack: '#0b1521',
+        barBorder: 'rgba(237, 242, 248, .62)'
+    };
+    const UNIT_SPRITE_TILES = {
+        melee: 96,
+        archer: 100,
+        mage: 84,
+        champion: 87
+    };
+    const SPRING_TREE_TOP_TILE = 4;
+    const SPRING_TREE_BOTTOM_TILE = 16;
+    const ENEMY_SPRITE_TILE = 110;
+    const ENEMY_CHAMPION_SPRITE_TILE = 122;
     const SAFE_MARGIN = 40; // Keep units away from edges initially
     const SEPARATION_DISTANCE = 25; // Min distance units try to maintain
     const SEPARATION_STRENGTH = 0.5; // How strongly they push apart
@@ -345,6 +279,109 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
     const ARMY_CAP_INCREASE_PER_UPGRADE = 5;   // How many slots each upgrade adds
     const BASE_ARMY_CAP_UPGRADE_COST = 75;     // Cost of the *first* upgrade
     const ARMY_CAP_UPGRADE_COST_SCALING = 1.8; // Cost multiplier for subsequent upgrades (e.g., 1.8x)
+
+    function initializeBattlefieldBackground() {
+        const background = document.createElement('canvas');
+        background.width = canvas.width;
+        background.height = canvas.height;
+        const backgroundContext = background.getContext('2d');
+        backgroundContext.imageSmoothingEnabled = false;
+
+        const tileSize = 32;
+        let randomState = 0x5eed1234;
+        const nextRandom = () => {
+            randomState = (randomState * 1664525 + 1013904223) >>> 0;
+            return randomState / 0x100000000;
+        };
+
+        for (let y = 0; y < canvas.height; y += tileSize) {
+            for (let x = 0; x < canvas.width; x += tileSize) {
+                const flowerTile = nextRandom() < 0.06 ? 1 : 0;
+                drawTinyTownTile(flowerTile, x, y, tileSize, backgroundContext);
+            }
+        }
+
+        const trees = [
+            { x: 12, y: 76, size: 40 },
+            { x: 748, y: 80, size: 40 },
+            { x: 44, y: 236, size: 32 },
+            { x: 724, y: 252, size: 32 },
+            { x: 16, y: 392, size: 40 },
+            { x: 744, y: 388, size: 40 }
+        ];
+        for (const tree of trees) {
+            backgroundContext.fillStyle = 'rgba(10, 28, 17, .24)';
+            backgroundContext.beginPath();
+            backgroundContext.ellipse(
+                tree.x + tree.size / 2,
+                tree.y + tree.size * 1.82,
+                tree.size * .36,
+                tree.size * .12,
+                0, 0, Math.PI * 2
+            );
+            backgroundContext.fill();
+            drawTinyTownTile(SPRING_TREE_TOP_TILE, tree.x, tree.y, tree.size, backgroundContext);
+            drawTinyTownTile(SPRING_TREE_BOTTOM_TILE, tree.x, tree.y + tree.size, tree.size, backgroundContext);
+        }
+
+        battlefieldBackgroundCanvas = background;
+    }
+
+    function drawBattlefieldBackground() {
+        if (battlefieldBackgroundCanvas) {
+            ctx.drawImage(battlefieldBackgroundCanvas, 0, 0);
+            const shade = ctx.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, canvas.height * 0.18,
+                canvas.width / 2, canvas.height / 2, canvas.width * 0.7
+            );
+            shade.addColorStop(0, 'rgba(8, 24, 17, 0)');
+            shade.addColorStop(1, 'rgba(8, 24, 17, .24)');
+            ctx.fillStyle = shade;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+            ctx.fillStyle = '#638d55';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    function drawTinyTownTile(tile, x, y, size = 32, targetContext = ctx) {
+        targetContext.drawImage(
+            tinyTownAtlas,
+            (tile % 12) * 17, Math.floor(tile / 12) * 17, 16, 16,
+            x, y, size, size
+        );
+    }
+
+    function drawTinyDungeonSprite(targetContext, tile, centerX, centerY, size) {
+        if (!tinyDungeonAtlasLoaded || !Number.isInteger(tile)) return false;
+
+        targetContext.save();
+        targetContext.imageSmoothingEnabled = false;
+        targetContext.drawImage(
+            tinyDungeonAtlas,
+            (tile % 12) * 17, Math.floor(tile / 12) * 17, 16, 16,
+            centerX - size / 2, centerY - size / 2, size, size
+        );
+        targetContext.restore();
+        return true;
+    }
+
+    function healthBarColor(ratio) {
+        return ratio > 0.55 ? GAME_PALETTE.health : ratio > 0.2 ? GAME_PALETTE.warning : GAME_PALETTE.critical;
+    }
+
+    function drawGameBar(x, y, width, height, ratio, color) {
+        const safeRatio = Math.max(0, Math.min(1, ratio));
+        ctx.save();
+        ctx.fillStyle = GAME_PALETTE.barTrack;
+        ctx.fillRect(x, y, width, height);
+        ctx.fillStyle = color;
+        ctx.fillRect(x + 1, y + 1, Math.max(0, (width - 2) * safeRatio), Math.max(0, height - 2));
+        ctx.strokeStyle = GAME_PALETTE.barBorder;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+        ctx.restore();
+    }
 
     let currentArmyCap = BASE_ARMY_CAP;         // Player's current cap
     let armyCapUpgradeLevel = 0;                // How many times the cap has been upgraded
@@ -365,10 +402,12 @@ const MAX_PROB_SPAWN_2 = 0.50;            // Maksymalna szansa na 2 (np. 50%)
     const projectiles = [];
     let score = 100; // Starting gold
     let mathScore = 0;
+    let cheatsUsed = false;
     let currentAnswer = 0;
     let currentOperands = [0, 0];
     let currentOperator = '+';
     let gameRunning = true; // Flag to stop updates when game over
+    let gameSpeedMultiplier = 1;
     let currentWave = 0;
     let waveState = 'INTERMISSION'; // Possible states: 'INTERMISSION', 'SPAWNING'
     let waveTimer = 0; // General timer for current phase (frames)
@@ -378,6 +417,7 @@ const MAX_PROB_SPAWN_2 = 0.50;            // Maksymalna szansa na 2 (np. 50%)
     let enemiesSpawnedThisWave = 0;
     let waveSpawnInterval = 0; // Frames between spawns for the current wave
     let isChampionWave = false;
+    let currentWavePlan = null;
     let currentProbSpawn2 = BASE_PROB_SPAWN_2; // Inicjalizujemy wartością bazową
 let currentProbSpawn3 = BASE_PROB_SPAWN_3; // Inicjalizujemy wartością bazową
 
@@ -386,14 +426,20 @@ let currentProbSpawn3 = BASE_PROB_SPAWN_3; // Inicjalizujemy wartością bazową
     // Near other globals like 'score', 'units', 'enemies'
 let currentChampionCost = CHAMPION_INITIAL_COST;
 let championExists = false;
+    let playerDifficulty = 1;
+    let recentAnswerPerformance = [];
+    let currentQuestionStartedAt = Date.now();
 
-    const BASE_INTERMISSION_DURATION = 25 * 60; // 15 seconds in frames (assuming 60fps)
-    const INITIAL_INTERMISSION_DURATION = 8 * 60; // Shorter pause before Wave 1
+    const BASE_INTERMISSION_DURATION = 30 * 60;
+    const INITIAL_INTERMISSION_DURATION = 12 * 60;
     const BASE_ENEMY_COUNT = 5;
     const ENEMY_COUNT_INCREASE_PER_WAVE = 2;
-    const BASE_SPAWN_INTERVAL = 300; // Frames (2 seconds)
-    const SPAWN_INTERVAL_DECREASE_PER_WAVE = 10; // Frames
-    const MIN_SPAWN_INTERVAL = 35; // Minimum frames (0.5 seconds)
+    const BASE_SPAWN_INTERVAL = 360; // Frames (6 seconds at 60fps)
+    const SPAWN_INTERVAL_DECREASE_PER_WAVE = 5; // Frames
+    const MIN_SPAWN_INTERVAL = 180; // Minimum frames (3 seconds)
+    const MIN_PLAYER_DIFFICULTY = 0;
+    const MAX_PLAYER_DIFFICULTY = 4;
+    const ANSWER_HISTORY_SIZE = 5;
     const sndSpawnSuccess = new Audio('sounds/cash.mp3');
     const sndNoGold = new Audio('sounds/no-money.mp3');
     const sndEnemySpawn = new Audio('sounds/attack.mp3');
@@ -440,9 +486,9 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
     sndGameOver.volume = 1;
     const castle = {
       x: canvas.width / 2,
-      y: canvas.height - 60, // Center Y of the castle structure base
-      width: 120,
-      height: 100,
+      y: canvas.height - 80,
+      width: 224,
+      height: 160,
       maxHp: 30000,
       hp: 30000
     };
@@ -450,41 +496,156 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
 	    // --- START ADDITION: Army Count Display Function ---
     function updateArmyCountDisplay() {
         const displayElement = document.getElementById('armyCountDisplay');
-        if (displayElement) {
-            displayElement.innerText = `Units: ${units.length} / ${currentArmyCap}`;
+	        const fillElement = document.getElementById('armyCapacityFill');
+	        const capacityCard = document.getElementById('armyCapacityCard');
+	        const capacityTrack = document.querySelector('.capacity-track');
+	        const unitCount = units.length;
+	        const slotsRemaining = Math.max(0, currentArmyCap - unitCount);
 
-            // Optional: Change color if at cap
-            if (units.length >= currentArmyCap) {
-                displayElement.style.color = 'darkred'; // Indicate cap reached
-                displayElement.style.fontWeight = 'bold';
-            } else {
-                displayElement.style.color = '#555'; // Default color
-                displayElement.style.fontWeight = 'normal';
-            }
+	        if (displayElement) {
+	            displayElement.innerText = `${unitCount} / ${currentArmyCap}`;
+	            if (
+	                displayElement.dataset.unitCount !== String(unitCount) ||
+	                displayElement.dataset.armyCap !== String(currentArmyCap)
+	            ) {
+	                displayElement.dataset.unitCount = String(unitCount);
+	                displayElement.dataset.armyCap = String(currentArmyCap);
+	                updateSpawnButtonsDisplay();
+	            }
+	        }
+
+	        if (fillElement) {
+	            fillElement.style.width = `${Math.min(100, unitCount / currentArmyCap * 100)}%`;
+	        }
+	        if (capacityTrack) {
+	            capacityTrack.setAttribute('aria-valuenow', String(Math.min(unitCount, currentArmyCap)));
+	            capacityTrack.setAttribute('aria-valuemax', String(currentArmyCap));
+	        }
+	        if (capacityCard) {
+	            capacityCard.classList.toggle('is-full', unitCount >= currentArmyCap);
+	            capacityCard.classList.toggle('is-low', slotsRemaining > 0 && slotsRemaining <= 2);
+	        }
+
+	        const messageElement = document.getElementById('armyCapacityMessage');
+	        if (messageElement) {
+	            if (unitCount > currentArmyCap) {
+	                messageElement.innerText = `Over capacity by ${unitCount - currentArmyCap}. Champions can exceed the limit.`;
+	            } else if (slotsRemaining === 0) {
+	                const upgradeCost = calculateNextCapUpgradeCost();
+	                const shortfall = Math.max(0, upgradeCost - score);
+	                messageElement.innerText = shortfall > 0
+	                    ? `Army full. Expand capacity to deploy more · need ${shortfall} more gold.`
+	                    : 'Army full. Expand capacity to deploy more units.';
+	            } else if (slotsRemaining <= 2) {
+	                messageElement.innerText = `${slotsRemaining} deployment ${slotsRemaining === 1 ? 'slot' : 'slots'} left.`;
+	            } else {
+	                messageElement.innerText = `${slotsRemaining} deployment slots available.`;
+	            }
         }
     }
     // --- END ADDITION ---
 
+    function updateSpawnButtonsDisplay() {
+        const unitCosts = { melee: 10, archer: 15, mage: 50 };
+        document.querySelectorAll('#controls [data-unit-type]').forEach(button => {
+            const type = button.dataset.unitType;
+            const cost = unitCosts[type];
+            const atCapacity = units.length >= currentArmyCap;
+            const shortfall = cost - score;
 
-   function playSound(sound) {
-        // Check if sound object is valid
-        if (sound && typeof sound.play === 'function') {
-            // Reset playback to the start - allows rapid re-triggering
-            sound.currentTime = 0;
-            sound.play().catch(error => {
-                // Autoplay restrictions might prevent sound initially
-                // Often resolves after first user interaction (click/key)
-                // console.warn("Sound playback failed:", error);
-            });
-        } else {
-            console.warn("Attempted to play invalid sound object:", sound);
+            button.disabled = atCapacity || shortfall > 0;
+            button.title = atCapacity
+                ? 'Army capacity reached. Expand your army to deploy more units.'
+                : shortfall > 0
+                    ? `Need ${shortfall} more gold to deploy this unit.`
+                    : '';
+        });
+    }
+
+
+    const MAX_SOUND_VOICES = 4;
+    const SOUND_BURST_WINDOW_MS = 100;
+    const MAX_SOUND_STARTS_PER_WINDOW = 3;
+    const soundVoicePools = new WeakMap();
+
+    function getSoundVoicePool(sound) {
+        let pool = soundVoicePools.get(sound);
+        if (!pool) {
+            pool = { voices: [sound], baseVolume: sound.volume, windowStartedAt: 0, startsInWindow: 0 };
+            soundVoicePools.set(sound, pool);
+        }
+        return pool;
+    }
+
+    function createSoundVoice(sound, pool) {
+        const voice = sound.cloneNode();
+        voice.volume = sound.volume;
+        voice.playbackRate = sound.playbackRate;
+        voice.muted = sound.muted;
+        voice.preload = 'auto';
+        pool.voices.push(voice);
+        voice.load();
+    }
+
+    function prepareSoundVoices(sound) {
+        const pool = getSoundVoicePool(sound);
+        while (pool.voices.length < MAX_SOUND_VOICES) {
+            createSoundVoice(sound, pool);
         }
     }
+
+    function playSound(sound) {
+        if (!sound || typeof sound.play !== 'function' || typeof sound.cloneNode !== 'function') {
+            console.warn('Attempted to play invalid sound object:', sound);
+            return;
+        }
+
+        const pool = getSoundVoicePool(sound);
+        const now = performance.now();
+        if (now - pool.windowStartedAt >= SOUND_BURST_WINDOW_MS) {
+            pool.windowStartedAt = now;
+            pool.startsInWindow = 0;
+        }
+        if (pool.startsInWindow >= MAX_SOUND_STARTS_PER_WINDOW) {
+            // Drop excess hits instead of letting stale effects queue up.
+            return;
+        }
+
+        let voice = pool.voices.find(candidate =>
+            (candidate.paused || candidate.ended) &&
+            (candidate === sound || candidate.readyState >= 3)
+        );
+        if (!voice && pool.voices.length < MAX_SOUND_VOICES) {
+            createSoundVoice(sound, pool);
+            return;
+        }
+        if (!voice) {
+            return;
+        }
+
+        const activeVoices = pool.voices.filter(candidate => !candidate.paused && !candidate.ended);
+        const voiceVolume = pool.baseVolume / Math.sqrt(activeVoices.length + 1);
+        for (const activeVoice of activeVoices) {
+            activeVoice.volume = voiceVolume;
+        }
+        voice.volume = voiceVolume;
+        voice.currentTime = 0;
+        pool.startsInWindow++;
+        const playback = voice.play();
+        if (playback && typeof playback.catch === 'function') {
+            playback.catch(error => console.warn('Audio playback failed:', error));
+        }
+    }
+
+    prepareSoundVoices(sndMeleeHit);
+    prepareSoundVoices(sndArcherFire);
 	  
    function updateScoreDisplay() {
      document.getElementById('score').innerText = score;
      document.getElementById('mathScore').innerText = mathScore;
-     updateChampionButtonDisplay(); // Add this call
+     updateChampionButtonDisplay();
+     updateUpgradeButtonDisplay();
+     updateSpawnButtonsDisplay();
    }
 
 
@@ -493,45 +654,127 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
       const left = x - width / 2;
       const top = y - height / 2;
 
-      // Draw structure
-      ctx.fillStyle = '#5a4d41'; // Brownish color
-      ctx.fillRect(left, top, width, height); // Main block
-
-      ctx.fillStyle = '#8b7e75'; // Lighter stone color for details
-      // Draw towers (simplified)
-      const towerWidth = width * 0.2;
-      const towerHeight = height * 1.2;
-      ctx.fillRect(left - towerWidth * 0.1, top - (towerHeight-height), towerWidth, towerHeight); // Left tower
-      ctx.fillRect(left + width - towerWidth*0.9, top - (towerHeight-height), towerWidth, towerHeight); // Right tower
-
-      // Draw battlements (simplified crenellations)
-      const battlementHeight = 15;
-      const battlementWidth = 15;
-      const numBattlements = Math.floor(width / (battlementWidth * 1.5));
-      ctx.fillStyle = '#5a4d41';
-      for(let i=0; i < numBattlements; i++) {
-          ctx.fillRect(left + i * (battlementWidth * 1.5) + battlementWidth*0.25, top - battlementHeight, battlementWidth, battlementHeight);
-      }
-
-      // Health bar (above castle)
-      const healthRatio = Math.max(0, hp / maxHp); // Ensure ratio doesn't go below 0
-      const barWidth = 100;
-      const barHeight = 10;
-      const barX = x - barWidth / 2;
-      const barY = top - 30; // Position the health bar above the castle
-
       ctx.save();
-      ctx.fillStyle = '#333'; // Background of bar
-      ctx.fillRect(barX, barY, barWidth, barHeight);
-      ctx.fillStyle = healthRatio > 0.5 ? 'lime' : healthRatio > 0.2 ? 'yellow' : 'red'; // Color changes with health
-      ctx.fillRect(barX, barY, barWidth * healthRatio, barHeight);
-      ctx.strokeStyle = '#222'; // Border for clarity
-      ctx.strokeRect(barX, barY, barWidth, barHeight);
+      ctx.fillStyle = 'rgba(7, 16, 20, .34)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + height / 2 - 1, width * .58, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (tinyTownAtlasLoaded) {
+          ctx.imageSmoothingEnabled = false;
+          const tileSize = 32;
+          const columns = width / tileSize;
+          const drawWallRow = (row, tiles) => {
+              for (let column = 0; column < columns; column++) {
+                  const tile = column === 0 ? tiles[0] : column === columns - 1 ? tiles[2] : tiles[1];
+                  drawTinyTownTile(tile, left + column * tileSize, top + row * tileSize, tileSize);
+              }
+          };
+
+          drawWallRow(3, [96, 97, 98]);
+          drawWallRow(4, [108, 109, 110]);
+
+          for (const towerColumn of [0, 5]) {
+              drawTinyTownTile(96, left + towerColumn * tileSize, top, tileSize);
+              drawTinyTownTile(98, left + (towerColumn + 1) * tileSize, top, tileSize);
+              for (let row = 1; row < 3; row++) {
+                  drawTinyTownTile(108, left + towerColumn * tileSize, top + row * tileSize, tileSize);
+                  drawTinyTownTile(110, left + (towerColumn + 1) * tileSize, top + row * tileSize, tileSize);
+              }
+          }
+
+          for (let column = 2; column <= 4; column++) {
+              const tileX = left + column * tileSize;
+              const edgeTile = column === 2 ? 96 : column === 4 ? 98 : 97;
+              const wallTile = column === 2 ? 108 : column === 4 ? 110 : 109;
+              drawTinyTownTile(edgeTile, tileX, top + tileSize, tileSize);
+              drawTinyTownTile(wallTile, tileX, top + tileSize * 2, tileSize);
+          }
+          drawTinyTownTile(104, x - tileSize / 2, top + tileSize, tileSize);
+
+          const gateTop = top + tileSize * 3;
+          const gateBottom = top + height;
+          ctx.fillStyle = '#52687a';
+          ctx.beginPath();
+          ctx.moveTo(x - 36, gateBottom);
+          ctx.lineTo(x - 36, gateTop + 22);
+          ctx.quadraticCurveTo(x, gateTop - 28, x + 36, gateTop + 22);
+          ctx.lineTo(x + 36, gateBottom);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#263748';
+          ctx.beginPath();
+          ctx.moveTo(x - 27, gateBottom);
+          ctx.lineTo(x - 27, gateTop + 23);
+          ctx.quadraticCurveTo(x, gateTop - 14, x + 27, gateTop + 23);
+          ctx.lineTo(x + 27, gateBottom);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#704a34';
+          ctx.fillRect(x - 18, gateTop + 38, 36, gateBottom - gateTop - 38);
+          ctx.fillStyle = '#d7b46b';
+          for (let plankY = gateTop + 45; plankY < gateBottom; plankY += 12) {
+              ctx.fillRect(x - 17, plankY, 34, 2);
+          }
+          ctx.fillRect(x - 1, gateTop + 39, 2, gateBottom - gateTop - 39);
+      } else {
+          ctx.fillStyle = '#52687a';
+          ctx.fillRect(left, top + 32, width, height - 32);
+          ctx.fillStyle = '#8193a1';
+          ctx.fillRect(left, top, 64, 32);
+          ctx.fillRect(left + width - 64, top, 64, 32);
+          ctx.fillStyle = '#263748';
+          ctx.fillRect(x - 32, top + 96, 64, height - 96);
+      }
       ctx.restore();
+
+      const healthRatio = Math.max(0, hp / maxHp);
+      const barWidth = 124;
+      const barHeight = 9;
+      const barX = x - barWidth / 2;
+      const barY = top - 30;
+      drawGameBar(barX, barY, barWidth, barHeight, healthRatio, healthBarColor(healthRatio));
+    }
+
+    function drawChampionHand(x, y, angle, size) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        ctx.fillStyle = '#70462f';
+        ctx.strokeStyle = '#392d2b';
+        ctx.lineWidth = 1;
+        ctx.fillRect(-size * 1.15, -size * .52, size * .58, size * 1.04);
+        ctx.strokeRect(-size * 1.15, -size * .52, size * .58, size * 1.04);
+
+        ctx.beginPath();
+        ctx.moveTo(-size * .58, -size * .7);
+        ctx.lineTo(size * .2, -size * .7);
+        ctx.lineTo(size * .2, -size);
+        ctx.lineTo(size * .48, -size);
+        ctx.lineTo(size * .48, -size * .7);
+        ctx.lineTo(size * .78, -size * .7);
+        ctx.lineTo(size * .78, -size * .92);
+        ctx.lineTo(size * 1.04, -size * .92);
+        ctx.lineTo(size * 1.04, -size * .3);
+        ctx.lineTo(size * 1.28, -size * .08);
+        ctx.lineTo(size * 1.12, size * .58);
+        ctx.lineTo(size * .75, size * .78);
+        ctx.lineTo(-size * .42, size * .7);
+        ctx.closePath();
+        ctx.fillStyle = '#e5ad58';
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f7d985';
+        ctx.fillRect(-size * .36, -size * .48, size * .26, size * .2);
+        ctx.fillRect(size * .02, -size * .48, size * .26, size * .2);
+        ctx.fillRect(size * .4, -size * .48, size * .26, size * .2);
+        ctx.restore();
     }
 
 // --- Champion Spawning Function ---
-function spawnChampion() {
+function spawnChampion({ free = false } = {}) {
     if (!gameRunning) return;
     // console.log(`Attempting to spawn Champion. Exists: ${championExists}, Score: ${score}, Cost: ${currentChampionCost}`);
 
@@ -541,14 +784,14 @@ function spawnChampion() {
         return;
     }
 
-    if (score < currentChampionCost) {
+    if (!free && score < currentChampionCost) {
         // console.log("Not enough gold for Champion!");
         playSound(sndNoGold);
         return;
     }
 
     // Deduct cost & update state
-    score -= currentChampionCost;
+    if (!free) score -= currentChampionCost;
     championExists = true;
 
     // Spawn near castle
@@ -564,7 +807,7 @@ function spawnChampion() {
     console.log("Champion Spawned!");
 
     // Increase cost for the *next* spawn
-    currentChampionCost += CHAMPION_COST_INCREASE;
+    if (!free) currentChampionCost += CHAMPION_COST_INCREASE;
 
     // Update displays
     updateScoreDisplay(); // This should implicitly call updateChampionButtonDisplay
@@ -573,92 +816,101 @@ function spawnChampion() {
 window.spawnChampion = spawnChampion; // Make it global
 // --- Champion Button Update Function ---
 function updateChampionButtonDisplay() {
-    // *** MAKE SURE 'spawnChampionBtn' is the actual ID you use in your HTML ***
     const button = document.getElementById('spawnChampionBtn');
     if (!button) return;
 
-    // Update text with current cost
-    button.textContent = `Spawn [C]hampion (Cost: ${currentChampionCost})`;
+    const costElement = document.getElementById('championCost');
+    if (costElement) costElement.innerText = currentChampionCost;
 
-    // Update disabled state and tooltip
     if (championExists) {
         button.disabled = true;
         button.title = "Only one Champion allowed.";
-        button.style.cursor = 'not-allowed';
-        button.style.opacity = '0.6';
     } else if (score < currentChampionCost) {
         button.disabled = true;
-        button.title = `Requires ${currentChampionCost} Gold.`;
-        button.style.cursor = 'not-allowed';
-        button.style.opacity = '0.6';
+        button.title = `Need ${currentChampionCost - score} more gold to deploy a Champion.`;
     } else {
         button.disabled = false;
-        button.title = ""; // Clear tooltip
-        button.style.cursor = 'pointer';
-        button.style.opacity = '1';
+        button.title = "";
     }
 }
-	  
-       function askMathProblem() {
-    const MAX_OPERAND_ADD_SUB = 50; // Max value for A or B in +/-
-    const MAX_OPERAND_MULT = 10;    // Max value for A or B in *
-    const MAX_DIV_RESULT = 10;     // Max value for C in A / B = C
-    const MIN_DIVISOR = 2;         // Min value for B in A / B = C
-    const MAX_DIVISOR = 10;        // Max value for B in A / B = C
+    function updateDifficultyDisplay() {
+        const difficultyNames = ['Very Easy', 'Easy', 'Normal', 'Hard', 'Very Hard'];
+        const statusElement = document.getElementById('difficultyStatus');
+        const difficultyMeter = document.getElementById('difficultyMeter');
+        if (statusElement) {
+            statusElement.innerText = `Difficulty: ${difficultyNames[playerDifficulty]}`;
+        }
+        if (difficultyMeter) {
+            difficultyMeter.dataset.level = String(playerDifficulty);
+            difficultyMeter.setAttribute('aria-valuenow', String(playerDifficulty));
+            difficultyMeter.setAttribute('aria-valuetext', `${difficultyNames[playerDifficulty]}; adapts to answer accuracy and speed`);
+            difficultyMeter.querySelectorAll('span').forEach((segment, index) => {
+                segment.classList.toggle('is-active', index <= playerDifficulty);
+            });
+        }
+        updateWavePreview(currentWave + 1);
+    }
 
-    const ops = ['+', '-', '*', '/'];
-    const op = ops[Math.floor(Math.random() * ops.length)];
+    function recordAnswerPerformance(isCorrect, elapsedMs) {
+        recentAnswerPerformance.push({ isCorrect, elapsedMs });
+        if (recentAnswerPerformance.length < ANSWER_HISTORY_SIZE) return;
 
+        const accuracy = recentAnswerPerformance.filter(answer => answer.isCorrect).length / ANSWER_HISTORY_SIZE;
+        const averageTime = recentAnswerPerformance.reduce((total, answer) => total + answer.elapsedMs, 0) / ANSWER_HISTORY_SIZE;
+        const previousDifficulty = playerDifficulty;
+
+        if (accuracy >= 0.8 && averageTime <= 10000) {
+            playerDifficulty = Math.min(MAX_PLAYER_DIFFICULTY, playerDifficulty + 1);
+        } else if (accuracy < 0.6 || averageTime >= 20000) {
+            playerDifficulty = Math.max(MIN_PLAYER_DIFFICULTY, playerDifficulty - 1);
+        }
+
+        recentAnswerPerformance = [];
+        if (playerDifficulty !== previousDifficulty) updateDifficultyDisplay();
+    }
+
+    function askMathProblem() {
+    const maxOperand = [10, 20, 30, 50, 100][playerDifficulty];
+    const maxFactor = [2, 4, 6, 10, 12][playerDifficulty];
+    const maxDivisionResult = [2, 4, 6, 10, 12][playerDifficulty];
+    const operators = playerDifficulty < 2
+        ? ['+', '-']
+        : playerDifficulty === 2
+            ? ['+', '-', '*']
+            : ['+', '-', '*', '/'];
+    const op = operators[Math.floor(Math.random() * operators.length)];
     let a, b;
 
-    // Generate numbers based on operator
     switch (op) {
         case '+':
-            a = Math.floor(Math.random() * MAX_OPERAND_ADD_SUB) + 1;
-            b = Math.floor(Math.random() * (100 - a)) + 1; // Ensure a + b <= 100 (approx)
+            a = Math.floor(Math.random() * maxOperand) + 1;
+            b = Math.floor(Math.random() * maxOperand) + 1;
             break;
         case '-':
-            a = Math.floor(Math.random() * MAX_OPERAND_ADD_SUB) + 1;
-            b = Math.floor(Math.random() * MAX_OPERAND_ADD_SUB) + 1;
-            if (a < b) [a, b] = [b, a]; // Ensure non-negative result
-            // Avoid result being 0? Optional: if (a === b) b--; or regenerate
+            a = Math.floor(Math.random() * maxOperand) + 1;
+            b = Math.floor(Math.random() * maxOperand) + 1;
+            if (a < b) [a, b] = [b, a];
             break;
         case '*':
-            // Regenerate if a or b is 1 or 10
-            do {
-                a = Math.floor(Math.random() * MAX_OPERAND_MULT) + 1;
-                b = Math.floor(Math.random() * MAX_OPERAND_MULT) + 1;
-            } while (a === 1 || b === 1 || a === 10 || b === 10);
+            a = Math.floor(Math.random() * (maxFactor - 1)) + 2;
+            b = Math.floor(Math.random() * (maxFactor - 1)) + 2;
             break;
         case '/':
-            // Generate b (divisor) and c (result) first, then calculate a
-            let divisor = Math.floor(Math.random() * (MAX_DIVISOR - MIN_DIVISOR + 1)) + MIN_DIVISOR; // e.g., 2-10
-            let result = Math.floor(Math.random() * (MAX_DIV_RESULT - 1)) + 2; // e.g., 2-12
-            a = divisor * result;
-            b = divisor;
+            b = Math.floor(Math.random() * (maxFactor - 1)) + 2;
+            currentAnswer = Math.floor(Math.random() * (maxDivisionResult - 1)) + 2;
+            a = b * currentAnswer;
             break;
     }
 
     currentOperands = [a, b];
     currentOperator = op;
+    if (op !== '/') {
+        currentAnswer = op === '+' ? a + b : op === '-' ? a - b : a * b;
+    }
+    currentQuestionStartedAt = Date.now();
 
-    // --- REVISED 'isHard' LOGIC ---
-    // Mark problems as "Hard" (for bonus text) if they represent higher difficulty or reward
-    const isHard =
-         // Any Division is considered hard
-         (op === '/') ||
-         // Multiplication (is always non-trivial now due to generation)
-         (op === '*') ||
-         // Addition is hard if the sum is large
-         (op === '+' && (a + b) > 60) || // Threshold for larger numbers
-         // Subtraction is hard if the first number is large or involves complex borrowing (heuristics)
-         (op === '-' && (a > 60 || (a > 30 && b > 15)) ); // Example criteria for hard subtraction
-
-    // --- END REVISED 'isHard' LOGIC ---
-
-
+    const isHard = op === '/' || op === '*' || (op === '+' && a + b > 60) || (op === '-' && a > 60);
     const problemStr = `${a} ${op} ${b}`;
-    currentAnswer = eval(problemStr); // Still safe as we construct the string
 
     // --- Display logic ---
     const container = document.getElementById('mathProblem'); // Use your correct container ID
@@ -699,6 +951,8 @@ function updateChampionButtonDisplay() {
 
     const input = document.getElementById('answerInput');
     const value = parseInt(input.value, 10);
+    const isCorrect = !isNaN(value) && value === currentAnswer;
+    const elapsedMs = Date.now() - currentQuestionStartedAt;
     const mathProblemContainer = document.getElementById('mathProblem');
     const correctAnswerOverlay = document.getElementById('correctAnswerOverlay');
     const correctAnswerMessage = document.getElementById('correctAnswerMessage');
@@ -707,7 +961,7 @@ function updateChampionButtonDisplay() {
     if (correctAnswerTimeoutId) { clearTimeout(correctAnswerTimeoutId); correctAnswerTimeoutId = null; }
     if (correctAnswerOverlay) { correctAnswerOverlay.style.display = 'none'; }
 
-    if (!isNaN(value) && value === currentAnswer) {
+    if (isCorrect) {
         // --- Correct Answer: REVISED BONUS LOGIC ---
         let baseGold = 7; // Increased base slightly
         let operatorBonus = 0;
@@ -735,7 +989,7 @@ function updateChampionButtonDisplay() {
         }
         // Bonus if result is large? (Could add: if (currentAnswer > 50) operandBonus += 3;)
 
-        let totalGold = baseGold + operatorBonus + operandBonus;
+        let totalGold = Math.round((baseGold + operatorBonus + operandBonus) * (0.7 + playerDifficulty * 0.1));
         // --- END REVISED BONUS LOGIC ---
 
 
@@ -745,17 +999,22 @@ function updateChampionButtonDisplay() {
         updateScoreDisplay();
         playSound(sndMathCorrect);
 
-        if (mathProblemContainer) mathProblemContainer.style.backgroundColor = 'lightgreen';
-        setTimeout(() => { if (mathProblemContainer) mathProblemContainer.style.backgroundColor = ''; }, 200);
+        if (mathProblemContainer) mathProblemContainer.classList.add('is-correct');
+        setTimeout(() => {
+            if (mathProblemContainer) mathProblemContainer.classList.remove('is-correct');
+        }, 200);
 
         input.value = "";
+        recordAnswerPerformance(isCorrect, elapsedMs);
         askMathProblem(); // Ask next question immediately
 
     } else {
         // --- Incorrect Answer ---
         playSound(sndMathIncorrect);
-        if (mathProblemContainer) mathProblemContainer.style.backgroundColor = 'lightcoral';
-        setTimeout(() => { if (mathProblemContainer) mathProblemContainer.style.backgroundColor = ''; }, 200);
+        if (mathProblemContainer) mathProblemContainer.classList.add('is-incorrect');
+        setTimeout(() => {
+            if (mathProblemContainer) mathProblemContainer.classList.remove('is-incorrect');
+        }, 200);
 
         // Show Overlay (existing logic)
         if (correctAnswerOverlay && correctAnswerMessage) {
@@ -770,6 +1029,7 @@ function updateChampionButtonDisplay() {
         }
 
         input.value = "";
+        recordAnswerPerformance(isCorrect, elapsedMs);
         askMathProblem(); // Ask next question immediately
     }
 }
@@ -790,10 +1050,21 @@ function updateChampionButtonDisplay() {
 	this.isRallyBuffed = false; // <<< ADD THIS
 	this.isMarkedForRemoval = false; // Flag to mark unit for cleanup
 	this.isEnemy = (type === 'enemy' || type === 'enemy_champion');
+        this.spriteTile = type === 'enemy'
+	    ? ENEMY_SPRITE_TILE
+            : UNIT_SPRITE_TILES[type] ?? UNIT_SPRITE_TILES.melee;
 	this.bounceVelX = 0; // Current velocity component from bounce X
         this.bounceVelY = 0; // Current velocity component from bounce Y
         this.bounceDecay = 0.95; // Velocity retained each frame (e.g., 0.92 = loses 8% per frame)
-	
+        this.damageFlashTimer = 0;
+        this.impactColor = '#fff0ad';
+        this.impactAngle = 0;
+        this.knockbackColor = null;
+        this.knockbackEffectStrength = 0;
+        this.pushEffectTimer = 0;
+        this.pushEffectDuration = 0;
+        this.pushEffectColor = '#75adff';
+        this.pushEffectStrength = 1;
 
         // Type-specific properties
         switch (type) {
@@ -841,6 +1112,7 @@ function updateChampionButtonDisplay() {
              this.attackDamage = 0.5;
              this.attackCooldown = 60;
         }
+        this.speed *= UNIT_MOVEMENT_MULTIPLIER;
 	       // Ensure HP is set correctly based on maxHp
     this.hp = this.maxHp;
 
@@ -865,27 +1137,69 @@ function updateChampionButtonDisplay() {
         }
         // --- END ADDITION ---
 	
+        const spriteSize = this.radius * 2.5;
+        const teamRingColor = this.isEnemy
+            ? 'rgba(255, 104, 112, .9)'
+            : this.type === 'champion' ? 'rgba(243, 201, 105, .95)'
+                : this.type === 'mage' ? 'rgba(117, 190, 255, .5)' : 'rgba(117, 190, 255, .9)';
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
+        ctx.arc(this.x, this.y, this.radius * 1.45, 0, Math.PI * 2);
+        ctx.fillStyle = this.isEnemy
+            ? 'rgba(255, 104, 112, .16)'
+            : this.type === 'champion' ? 'rgba(243, 201, 105, .18)'
+                : this.type === 'mage' ? 'rgba(117, 190, 255, .06)' : 'rgba(117, 190, 255, .14)';
         ctx.fill();
-        ctx.strokeStyle = 'black'; // Outline
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = teamRingColor;
+        ctx.lineWidth = this.type === 'mage' ? 1.5 : 2;
         ctx.stroke();
 
+        if (!drawTinyDungeonSprite(ctx, this.spriteTile, this.x, this.y, spriteSize)) {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+            ctx.strokeStyle = 'black';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+
+        if (this.damageFlashTimer > 0) {
+            const progress = 1 - this.damageFlashTimer / FLASH_DURATION;
+            const alpha = this.damageFlashTimer / FLASH_DURATION;
+            const innerRadius = this.radius * 1.15 + progress * 2;
+            const outerRadius = innerRadius + 5 + progress * 3;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = this.impactColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, outerRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 4; i++) {
+                const angle = this.impactAngle + i * Math.PI / 2 + progress * 0.25;
+                ctx.beginPath();
+                ctx.moveTo(
+                    this.x + Math.cos(angle) * innerRadius,
+                    this.y + Math.sin(angle) * innerRadius
+                );
+                ctx.lineTo(
+                    this.x + Math.cos(angle) * outerRadius,
+                    this.y + Math.sin(angle) * outerRadius
+                );
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
         // Health bar
-        const barWidth = this.radius * 2.5;
+        const barWidth = spriteSize;
         const barHeight = 4;
         const barX = this.x - barWidth / 2;
-        const barY = this.y - this.radius - 8; // Position above unit
+        const barY = this.y - spriteSize / 2 - 6;
         const healthRatio = Math.max(0, this.hp / this.maxHp);
-
-        ctx.fillStyle = '#333';
-        ctx.fillRect(barX, barY, barWidth, barHeight);
-        ctx.fillStyle = healthRatio > 0.5 ? 'lime' : healthRatio > 0.2 ? 'yellow' : 'red';
-        ctx.fillRect(barX, barY, barWidth * healthRatio, barHeight);
-
-        // The existing ctx.stroke() call later in the function will now use these styles
+        drawGameBar(barX, barY, barWidth, barHeight, healthRatio, healthBarColor(healthRatio));
       }
 
           update() {
@@ -897,6 +1211,12 @@ function updateChampionButtonDisplay() {
         if (this.cooldown > 0) {
             this.cooldown--;
         }
+        if (this.damageFlashTimer > 0) {
+            this.damageFlashTimer--;
+        }
+        if (this.pushEffectTimer > 0) {
+            this.pushEffectTimer--;
+        }
 
         // --- Mage Specific State Updates (Ran every frame for Mages) ---
         if (this.type === 'mage') {
@@ -906,7 +1226,10 @@ function updateChampionButtonDisplay() {
             if (this.bounceCooldown > 0) { this.bounceCooldown--; }
             if (this.shockwaveActive) {
                 this.shockwaveTimer--;
-                if (this.shockwaveTimer <= 0) { this.shockwaveActive = false; }
+                if (this.shockwaveTimer <= 0) {
+                    this.shockwaveTimer = 0;
+                    this.shockwaveActive = false;
+                }
             }
         }
 
@@ -951,7 +1274,7 @@ function updateChampionButtonDisplay() {
                     const targetDist = Math.hypot(dx, dy);
                     if (targetDist > 0) { targetDX = (dx / targetDist); targetDY = (dy / targetDist); }
                 }
-            } else if (castleDist <= this.range + castle.width / 2) {
+            } else if (castleDist <= this.range) {
                 if (castle.hp > 0) {
                     castle.hp -= this.castleDamage;
                     if (castle.hp <= 0) { gameOver(); return; }
@@ -1113,6 +1436,8 @@ function updateChampionButtonDisplay() {
             if (Math.hypot(this.bounceVelX, this.bounceVelY) < 0.1) {
                 this.bounceVelX = 0;
                 this.bounceVelY = 0;
+                this.knockbackColor = null;
+                this.knockbackEffectStrength = 0;
             }
         }
 
@@ -1193,6 +1518,8 @@ function updateChampionButtonDisplay() {
 
             // Trigger damage flash
             target.damageFlashTimer = FLASH_DURATION;
+            target.impactColor = this.isEnemy ? '#ff858a' : '#fff0ad';
+            target.impactAngle = Math.atan2(target.y - this.y, target.x - this.x);
 
             // Reset attacker's cooldown
             this.cooldown = this.attackCooldown;
@@ -1278,11 +1605,12 @@ remove() {
 
         // --- Assign Core Stats from Constants ---
 	this.isEnemy = isEnemy; // Store allegiance
+        this.spriteTile = isEnemy ? ENEMY_CHAMPION_SPRITE_TILE : UNIT_SPRITE_TILES.champion;
         this.radius = CHAMPION_RADIUS;
         this.color = isEnemy ? '#8B4513' : CHAMPION_COLOR; // Brown if enemy, Gold if player
         this.maxHp = CHAMPION_MAX_HP;
         this.hp = this.maxHp;
-        this.speed = CHAMPION_SPEED;
+        this.speed = CHAMPION_SPEED * UNIT_MOVEMENT_MULTIPLIER;
         this.range = CHAMPION_ATTACK_RANGE; // Melee attack range
         this.attackDamage = CHAMPION_ATTACK_DAMAGE;
         this.attackCooldownBase = CHAMPION_ATTACK_COOLDOWN; // Store base cooldown
@@ -1452,7 +1780,7 @@ remove() {
             // --- MODIFICATION: Enemy champion attacks castle if no units ---
              if (this.isEnemy) {
                  const castleDist = this.distanceTo(castle);
-                 if (castleDist <= this.range + castle.width / 2) { // Use champ range
+                 if (castleDist <= this.range) {
                      if (castle.hp > 0) { castle.hp -= (this.attackDamage * 0.5); /* Champ less effective vs castle? */ if(castle.hp <= 0) gameOver(); }
                      targetDX = 0; targetDY = 0;
                  } else { // Move towards castle
@@ -1515,6 +1843,8 @@ remove() {
             // Assuming Unit.attack handles rallyMultiplier, otherwise add '* this.rallyMultiplier'
             target.hp -= this.attackDamage; // Apply Champion's damage
             target.damageFlashTimer = FLASH_DURATION; // Use global FLASH_DURATION
+            target.impactColor = this.isEnemy ? '#ff858a' : '#fff0ad';
+            target.impactAngle = Math.atan2(target.y - this.y, target.x - this.x);
             this.cooldown = this.attackCooldownBase; // Reset basic attack cooldown
 
 	    // --- START ADDITION: Trigger Punch Animation ---
@@ -1630,6 +1960,8 @@ remove() {
                 // Apply Damage
                 target.hp -= CHAMPION_SLAM_DAMAGE;
                 target.damageFlashTimer = FLASH_DURATION;
+                target.impactColor = this.isEnemy ? '#ff858a' : '#fff0ad';
+                target.impactAngle = Math.atan2(target.y - this.y, target.x - this.x);
 		 // --- ADD LOG ---
               console.log(` -> Slam HP After: ${target.hp.toFixed(0)}`);
              // --- END LOG ---
@@ -1642,6 +1974,12 @@ remove() {
                     const normalizedY = dy / dist;
                     target.bounceVelX = normalizedX * CHAMPION_SLAM_INITIAL_SPEED;
                     target.bounceVelY = normalizedY * CHAMPION_SLAM_INITIAL_SPEED;
+                    target.knockbackColor = '#ffd34f';
+                    target.knockbackEffectStrength = 1.6;
+                    target.pushEffectTimer = 18;
+                    target.pushEffectDuration = 18;
+                    target.pushEffectColor = '#ffd34f';
+                    target.pushEffectStrength = 1.5;
                 }
             }
         }
@@ -1653,11 +1991,8 @@ remove() {
         super.draw(); // Calls Unit.prototype.draw()
 
         // --- Draw Champion Specifics ---
-        const crownSize = this.radius * 0.5;
-        const crownY = this.y - this.radius - 8 - 5; // Above HP bar (-8) + 5px gap
-        const fistRadius = this.radius * 0.3;
+        const fistRadius = this.radius * 0.38;
         const fistOffsetX = this.radius * 1.3;
-        const fistOffsetY = this.radius * 0.2; // Slightly below center vertically
 	const fistAngleOffset = Math.PI / 2.5;
 
 	// --- START MODIFICATION: Calculate Fist Positions using Angle ---
@@ -1708,82 +2043,42 @@ remove() {
             }
             // --- END MODIFICATION ---
 	    
-       // 2. Draw Crown (Revised for better shape)
-        ctx.fillStyle = 'yellow';
-        ctx.strokeStyle = 'black';
-        ctx.lineWidth = 1;
+        const crownWidth = this.radius * 1.4;
+        const crownHeight = this.radius * .82;
+        const crownBaseY = this.y - this.radius - 14;
+        const crownTopY = crownBaseY - crownHeight;
+        const crownLeft = this.x - crownWidth / 2;
+
+        ctx.save();
         ctx.beginPath();
-
-        // Define points relative to center top
-        const crownBaseY = crownY; // Use the calculated Y position
-        const crownTopY = crownY - crownSize; // Top of middle spike
-        const crownSidePointY = crownY - crownSize * 0.75; // Top of side spikes (slightly lower)
-
-        const baseHalfWidth = crownSize / 2;
-        const middleSpikeHalfWidth = crownSize * 0.3; // Give middle spike some base width
-        const sideSpikeOffset = crownSize * 0.6; // How far side spikes are from center
-
-        // Start at bottom left corner
-        ctx.moveTo(this.x - baseHalfWidth, crownBaseY);
-
-        // Left spike
-        ctx.lineTo(this.x - sideSpikeOffset, crownSidePointY); // Up to left spike top
-        ctx.lineTo(this.x - middleSpikeHalfWidth, crownBaseY); // Down to left base of middle spike
-
-        // Middle spike
-        ctx.lineTo(this.x, crownTopY); // Up to middle spike top
-        ctx.lineTo(this.x + middleSpikeHalfWidth, crownBaseY); // Down to right base of middle spike
-
-        // Right spike
-        ctx.lineTo(this.x + sideSpikeOffset, crownSidePointY); // Up to right spike top
-        ctx.lineTo(this.x + baseHalfWidth, crownBaseY); // Down to bottom right corner
-
-        // Close path back to start (optional, fill usually closes it)
+        ctx.moveTo(crownLeft, crownBaseY);
+        ctx.lineTo(crownLeft + crownWidth * .1, crownTopY + crownHeight * .42);
+        ctx.lineTo(this.x - crownWidth * .22, crownBaseY - crownHeight * .35);
+        ctx.lineTo(this.x, crownTopY);
+        ctx.lineTo(this.x + crownWidth * .22, crownBaseY - crownHeight * .35);
+        ctx.lineTo(crownLeft + crownWidth * .9, crownTopY + crownHeight * .42);
+        ctx.lineTo(crownLeft + crownWidth, crownBaseY);
         ctx.closePath();
-
+        const crownGradient = ctx.createLinearGradient(0, crownTopY, 0, crownBaseY);
+        crownGradient.addColorStop(0, '#fff0ad');
+        crownGradient.addColorStop(.5, '#f3c969');
+        crownGradient.addColorStop(1, '#bb792e');
+        ctx.fillStyle = crownGradient;
+        ctx.strokeStyle = '#583b1a';
+        ctx.lineWidth = 1.4;
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = '#fff0ad';
+        ctx.fillRect(crownLeft + 1, crownBaseY - 2, crownWidth - 2, 2);
+        ctx.fillStyle = '#cf5262';
+        ctx.fillRect(this.x - 1.5, crownTopY + crownHeight * .56, 3, 3);
+        ctx.fillStyle = '#84baff';
+        ctx.fillRect(crownLeft + crownWidth * .2, crownBaseY - crownHeight * .2, 2, 2);
+        ctx.fillRect(crownLeft + crownWidth * .8 - 2, crownBaseY - crownHeight * .2, 2, 2);
+        ctx.restore();
 
-        // 3. Draw Floating Fists
-        ctx.fillStyle = this.color; // Use Champion's main color
-        ctx.strokeStyle = 'black';
-        ctx.lineWidth = 1;
-        // Left Fist
-        ctx.beginPath();
-         ctx.arc(drawLeftFistX, drawLeftFistY, fistRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Right Fist
-        ctx.beginPath();
-        ctx.arc(drawRightFistX, drawRightFistY, fistRadius, 0, Math.PI * 2); 
-        ctx.fill();
-        ctx.stroke();
-
-        // 4. Draw Slam Animation (if active) - Similar to Mage bounce shockwave
-        if (this.slamAnimActive) {
-            const progress = 1.0 - (this.slamAnimTimer / this.slamAnimDuration);
-            const currentRadius = this.slamAnimMaxRadius * progress;
-            const opacity = 1.0 - progress;
-            const safeOpacity = Math.max(0, opacity);
-            // Use a different color, e.g., white/yellow
-            ctx.strokeStyle = `rgba(255, 255, 150, ${safeOpacity})`; // Pale Yellow
-            ctx.lineWidth = Math.max(1, 6 * (1.0 - progress) + 1); // Thicker effect?
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, currentRadius, 0, Math.PI * 2);
-            if (safeOpacity > 0.05) {
-                ctx.stroke();
-            }
-        }
-
-        // 5. Draw Rally Aura (Optional - if active)
-        if (this.rallyDurationTimer > 0) {
-             const rallyProgress = this.rallyDurationTimer / CHAMPION_RALLY_DURATION; // 1 down to 0
-             const rallyOpacity = 0.2 + rallyProgress * 0.3; // Fades from 0.5 to 0.2
-             ctx.fillStyle = `rgba(255, 215, 0, ${rallyOpacity})`; // Fading Gold aura fill?
-             ctx.beginPath();
-             ctx.arc(this.x, this.y, this.radius * 1.2, 0, Math.PI * 2); // Aura slightly larger than unit
-             ctx.fill();
-        }
+        drawChampionHand(drawLeftFistX, drawLeftFistY, this.targetAngle, fistRadius * 1.35);
+        drawChampionHand(drawRightFistX, drawRightFistY, this.targetAngle, fistRadius * 1.35);
 
     } // End of draw()
 
@@ -1795,7 +2090,7 @@ remove() {
         super(x, y, 'mage'); // Call base class constructor
         // Override or set Mage-specific properties
         this.color = '#2ecc71'; // Emerald green
-        this.speed = 1.1;
+        this.speed = 1.1 * UNIT_MOVEMENT_MULTIPLIER;
         this.range = 120; // Range for abilities, not direct attack
         this.maxHp = 50; // Mages might be slightly squishier
         this.hp = this.maxHp;
@@ -1832,23 +2127,6 @@ remove() {
       // Called BY the base Unit.update() method specifically for mages
             // Called BY the base Unit.update() method specifically for mages
         updateMageSpecifics() {
-              // --- START MODIFICATION: Add Logging ---
-            // Manage the shockwave animation timer if it's active
-            if (this.shockwaveActive) {
-                // --- DETAILED LOGGING ---
-                console.log(`Mage (${this.x.toFixed(0)}, ${this.y.toFixed(0)}): updateMageSpecifics - shockwave IS active. Timer BEFORE decrement: ${this.shockwaveTimer}`);
-                // --- END DETAILED LOGGING ---
-
-                this.shockwaveTimer--; // Decrement the timer each frame
-
-                if (this.shockwaveTimer <= 0) {
-                    // --- DETAILED LOGGING ---
-                    console.log(`%cMage (${this.x.toFixed(0)}, ${this.y.toFixed(0)}): updateMageSpecifics - Timer reached 0. Setting shockwaveActive to false.`, "color: red;");
-                    // --- END DETAILED LOGGING ---
-                    this.shockwaveActive = false; // Deactivate the animation when timer runs out
-                }
-            }
-            // --- END MODIFICATION ---
 	    // --- START ADDITION: Mana Regeneration ---
             if (this.currentMana < this.maxMana) {
                  this.currentMana = Math.min(this.maxMana, this.currentMana + this.manaRegenRate);
@@ -1949,6 +2227,8 @@ remove() {
                        // Healing was successful, now subtract mana
                        this.currentMana -= this.healManaCost; // Subtract cost
                        bestTarget.isBeingHealed = true;
+                       bestTarget.healSourceX = this.x;
+                       bestTarget.healSourceY = this.y;
                        playSound(sndHealPulse);
                    }
                    // Else: HP was already max, no mana cost, no sound/flag needed
@@ -1987,21 +2267,8 @@ remove() {
           // --- START ADDITION: Trigger Shockwave ---
           this.shockwaveActive = true;
           this.shockwaveTimer = this.shockwaveDuration;
-          // --- DETAILED LOGGING ---
-          console.log(`%cBOUNCE TRIGGERED: Mage (${this.x.toFixed(0)}, ${this.y.toFixed(0)}): shockwaveActive SET to true, shockwaveTimer SET to ${this.shockwaveTimer}`, "color: blue; font-weight: bold;");
-          // --- END DETAILED LOGGING ---
 
             playSound(sndMageBounce);
-
-            // Visual effect for bounce (Original static green circle - KEEP FOR NOW)
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.bounceEffectRange, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(46, 204, 113, 0.2)';
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(46, 204, 113, 0.5)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            // END Static green circle drawing
 
             // Apply bounce velocity to enemies
             for (const enemy of enemies) {
@@ -2014,6 +2281,12 @@ remove() {
                    const normalizedY = dy / dist;
                    enemy.bounceVelX = normalizedX * this.bounceInitialSpeed;
                    enemy.bounceVelY = normalizedY * this.bounceInitialSpeed;
+                   enemy.knockbackColor = '#75adff';
+                   enemy.knockbackEffectStrength = 0.7;
+                      enemy.pushEffectTimer = 12;
+                      enemy.pushEffectDuration = 12;
+                      enemy.pushEffectColor = '#75adff';
+                      enemy.pushEffectStrength = 0.7;
                }
             }
             this.bounceCooldown = this.bounceCooldownMax; // Reset cooldown
@@ -2030,16 +2303,12 @@ remove() {
 
           // 2. Draw the Mana Bar below the HP bar
           const manaRatio = Math.max(0, this.currentMana / this.maxMana);
-          const barWidth = this.radius * 2.5; // Same width as HP bar
+          const spriteSize = this.radius * 2.5;
+          const barWidth = spriteSize;
           const barHeight = 4;
           const barX = this.x - barWidth / 2;
-          // Position it below the HP bar (HP bar is at y - radius - 8)
-          const barY = this.y - this.radius - 8 + barHeight + 2; // Add HP bar height + 2px gap
-
-          ctx.fillStyle = '#333'; // Background
-          ctx.fillRect(barX, barY, barWidth, barHeight);
-          ctx.fillStyle = '#3498db'; // Blue color for mana
-          ctx.fillRect(barX, barY, barWidth * manaRatio, barHeight);
+          const barY = this.y - spriteSize / 2 - 11;
+          drawGameBar(barX, barY, barWidth, barHeight, manaRatio, GAME_PALETTE.mana);
       }
     } // End of Mage Class
 
@@ -2080,6 +2349,9 @@ remove() {
                                : 1;
             const damageDealt = this.damage * multiplier;
             this.target.hp -= damageDealt;
+            this.target.damageFlashTimer = FLASH_DURATION;
+            this.target.impactColor = this.owner && this.owner.isEnemy ? '#ff858a' : '#fff0ad';
+            this.target.impactAngle = Math.atan2(dy, dx);
             // --- END MODIFICATION ---
           this.done = true;
 
@@ -2220,10 +2492,10 @@ remove() {
 	  
     // --- Game Functions ---
 
-    function spawnUnit(type) {
+    function spawnUnit(type, { free = false, bypassCapacity = false } = {}) {
       if (!gameRunning) return;
        // Only check cap for player units (not 'enemy')
-      if (type !== 'enemy' && type !== 'champion') {
+      if (type !== 'enemy' && type !== 'champion' && !bypassCapacity) {
           if (units.length >= currentArmyCap) {
               console.log(`Army cap reached (${currentArmyCap}). Cannot spawn ${type}.`);
               // Optional: Add visual feedback - flash the cap button red?
@@ -2234,7 +2506,7 @@ remove() {
       const costs = { melee: 10, archer: 15, mage: 50 };
       const cost = costs[type] || 0; // Default cost 0 if type not found
 
-      if (type !== 'enemy') { // Player unit spawn
+      if (type !== 'enemy' && !free) { // Player unit spawn
           if (score < cost) {
 	      playSound(sndNoGold);
               console.log(`Not enough gold to spawn ${type}. Need ${cost}, have ${score}`);
@@ -2275,6 +2547,7 @@ remove() {
       } else {
           units.push(newUnit);
       }
+      if (free) updateArmyCountDisplay();
     }
 	  window.spawnUnit = spawnUnit; // <-- ADD THIS LINE TEMPORARILY
 
@@ -2314,8 +2587,13 @@ remove() {
 
         const nextCost = calculateNextCapUpgradeCost();
         const nextCap = currentArmyCap + ARMY_CAP_INCREASE_PER_UPGRADE;
-
-        button.innerHTML = `[U]pgrade Cap (${currentArmyCap} -> ${nextCap}) (Cost: ${nextCost}🪙)`;
+        document.getElementById('capBefore').innerText = currentArmyCap;
+        document.getElementById('capAfter').innerText = nextCap;
+        document.getElementById('capCost').innerText = nextCost;
+        button.disabled = score < nextCost;
+        button.title = button.disabled
+            ? `Need ${nextCost - score} more gold to increase capacity.`
+            : `Increase army capacity to ${nextCap} units.`;
     }
 
     function upgradeArmyCap() {
@@ -2335,13 +2613,13 @@ remove() {
             updateUpgradeButtonDisplay(); // Update button text for the *next* upgrade
 
             // Optional: Flash button green on success
-             flashElement(document.getElementById('upgradeCapButton'), 'lightgreen', '#d4af37'); // Flash green, revert to gold
+             flashElement(document.getElementById('upgradeCapButton'), 'lightgreen');
 
         } else {
             // Unaffordable
             console.log(`Not enough gold to upgrade army cap. Need ${cost}, have ${score}`);
             // Optional: Flash button red on failure
-            flashElement(document.getElementById('upgradeCapButton'), 'lightcoral', '#d4af37'); // Flash red, revert to gold
+            flashElement(document.getElementById('upgradeCapButton'), 'lightcoral');
         }
     }
 
@@ -2352,6 +2630,100 @@ remove() {
         if (statusElement) {
             statusElement.innerText = message;
         }
+    }
+
+    function getWavePlan(waveNumber) {
+        const difficultyProgress = playerDifficulty / MAX_PLAYER_DIFFICULTY;
+        const enemyCount = Math.max(
+            3,
+            Math.ceil((BASE_ENEMY_COUNT + (waveNumber - 1) * ENEMY_COUNT_INCREASE_PER_WAVE)
+                * (0.6 + difficultyProgress * 0.4))
+        );
+        const isChampionWave = waveNumber > 0 && waveNumber % ENEMY_CHAMPION_SPAWN_INTERVAL === 0;
+        const baseSpawnInterval = BASE_SPAWN_INTERVAL - (waveNumber - 1) * SPAWN_INTERVAL_DECREASE_PER_WAVE;
+
+        return {
+            enemyCount,
+            isChampionWave,
+            regularEnemyCount: enemyCount - Number(isChampionWave),
+            spawnInterval: Math.max(
+                MIN_SPAWN_INTERVAL,
+                Math.round(baseSpawnInterval * (1.5 - difficultyProgress * 0.5))
+            )
+        };
+    }
+
+    function renderWavePreviewSprites(root = document) {
+        if (!tinyDungeonAtlasLoaded) return;
+
+        root.querySelectorAll('.preview-sprite').forEach(canvas => {
+            const targetContext = canvas.getContext('2d');
+            if (!targetContext) {
+                console.error('Unable to render a wave preview sprite canvas.');
+                return;
+            }
+
+            const center = canvas.width / 2;
+            targetContext.clearRect(0, 0, canvas.width, canvas.height);
+            targetContext.beginPath();
+            targetContext.arc(center, center, canvas.width * 0.46, 0, Math.PI * 2);
+            targetContext.fillStyle = 'rgba(255, 104, 112, .16)';
+            targetContext.fill();
+            targetContext.strokeStyle = 'rgba(255, 104, 112, .9)';
+            targetContext.lineWidth = Math.max(1, canvas.width / 18);
+            targetContext.stroke();
+
+            drawTinyDungeonSprite(
+                targetContext,
+                Number(canvas.dataset.spriteTile),
+                center,
+                center,
+                canvas.width * 0.82
+            );
+        });
+    }
+
+    function updateWavePreview(waveNumber, plan = getWavePlan(waveNumber)) {
+        const previewElement = document.getElementById('wavePreview');
+        if (!previewElement || !plan) return;
+
+        const spriteMarkup = (tile, size, className = '') => (
+            `<canvas class="preview-sprite ${className}" width="${size}" height="${size}" data-sprite-tile="${tile}"></canvas>`
+        );
+        const regularIcon = spriteMarkup(ENEMY_SPRITE_TILE, 28);
+        const championSpriteIcon = spriteMarkup(ENEMY_CHAMPION_SPRITE_TILE, 34, 'is-champion');
+        const rosterRegularIcon = spriteMarkup(ENEMY_SPRITE_TILE, 20, 'is-roster');
+        const rosterChampionIcon = spriteMarkup(ENEMY_CHAMPION_SPRITE_TILE, 20, 'is-roster');
+        const visibleRegulars = Math.min(plan.regularEnemyCount, 5);
+        const regularIcons = regularIcon.repeat(visibleRegulars);
+        const championIcon = plan.isChampionWave
+            ? championSpriteIcon
+            : '';
+        const overflow = plan.regularEnemyCount > visibleRegulars
+            ? `<span class="formation-overflow">+${plan.regularEnemyCount - visibleRegulars}</span>`
+            : '';
+        const roster = plan.isChampionWave
+            ? `<span class="preview-item">${rosterChampionIcon}<strong>1</strong> champion</span>
+               <span class="preview-item">${rosterRegularIcon}<strong>${plan.regularEnemyCount}</strong> raiders</span>`
+            : `<span class="preview-item">${rosterRegularIcon}<strong>${plan.enemyCount}</strong> raiders</span>`;
+
+        previewElement.innerHTML = `
+            <div class="preview-topline">
+                <span class="preview-eyebrow">Incoming formation</span>
+                <strong class="preview-wave-number">WAVE ${waveNumber}</strong>
+            </div>
+            <div class="preview-formation" aria-hidden="true">
+                ${championIcon}${regularIcons}${overflow}
+            </div>
+            <div class="preview-breakdown">
+                ${roster}
+                <span class="preview-item"><strong>${plan.enemyCount}</strong> total</span>
+            </div>`;
+        renderWavePreviewSprites(previewElement);
+        previewElement.setAttribute(
+            'aria-label',
+            `Next wave ${waveNumber}: ${plan.enemyCount} enemies${plan.isChampionWave ? ', including one champion' : ''}.`
+        );
     }
 
   function startNextWave() {
@@ -2370,7 +2742,8 @@ remove() {
 
     // --- Sprawdzenie Fali z Czempionem Wroga ---
     // Sprawdź, czy numer fali jest > 0 i jest wielokrotnością interwału spawnu czempiona
-    isChampionWave = (currentWave > 0 && currentWave % ENEMY_CHAMPION_SPAWN_INTERVAL === 0);
+    currentWavePlan = getWavePlan(currentWave);
+    isChampionWave = currentWavePlan.isChampionWave;
     // Dodaj log dla pewności
     console.log(`WAVE ${currentWave}: Checking for Champion Wave. isChampionWave = ${isChampionWave}`);
     if (isChampionWave) {
@@ -2378,9 +2751,8 @@ remove() {
     }
     // --- Koniec Sprawdzenia Fali z Czempionem ---
 
-    // Oblicz parametry fali (liczba wrogów, interwał) - bez zmian
-    enemiesToSpawnThisWave = BASE_ENEMY_COUNT + (currentWave - 1) * ENEMY_COUNT_INCREASE_PER_WAVE;
-    waveSpawnInterval = Math.max(MIN_SPAWN_INTERVAL, BASE_SPAWN_INTERVAL - (currentWave - 1) * SPAWN_INTERVAL_DECREASE_PER_WAVE);
+    enemiesToSpawnThisWave = currentWavePlan.enemyCount;
+    waveSpawnInterval = currentWavePlan.spawnInterval;
 
     // Reset stanu spawnowania dla nowej fali - bez zmian
     enemiesSpawnedThisWave = 0;
@@ -2390,6 +2762,7 @@ remove() {
     // Logi i aktualizacja UI - bez zmian
     console.log(`Starting Wave ${currentWave}: ${enemiesToSpawnThisWave} total spawns required, spawn interval ${waveSpawnInterval} frames.`);
     updateWaveStatusDisplay(`Wave ${currentWave} Starting!`);
+    updateWavePreview(currentWave + 1);
 }
 
     function updateWaveLogic() {
@@ -2470,7 +2843,6 @@ remove() {
                     let spawnY = SAFE_MARGIN + Math.random() * 50; // Near top edge
                     // Create Champion instance, passing 'true' for isEnemy flag
                     const enemyChamp = new Champion(spawnX, spawnY, true);
-                    enemies.push(enemyChamp); // Add to the global enemies array
 		     // --- ADD LOGS ---
            console.log(`%cCREATING ENEMY CHAMPION: Instance=`, "color: red; font-weight: bold;", enemyChamp);
            console.log(` -> isEnemy flag: ${enemyChamp.isEnemy}`);
@@ -2497,33 +2869,39 @@ remove() {
 
 
         // --- Check if all enemies for this wave have been spawned ---
-        if (enemiesSpawnedThisWave >= enemiesToSpawnThisWave) {
+        const enemiesRemain = enemies.some(enemy => enemy.hp > 0 && !enemy.isMarkedForRemoval);
+        if (enemiesSpawnedThisWave >= enemiesToSpawnThisWave && !enemiesRemain) {
 
             // --- Wave Completion Logic ---
             if (currentWave > 0) { // Apply rewards starting from Wave 1 clear
-                 // Ensure these constants/variables are defined globally if you use them:
-                 const waveReward = WAVE_CLEAR_BASE_GOLD + (currentWave * WAVE_CLEAR_GOLD_PER_WAVE);
+                 const difficultyProgress = playerDifficulty / MAX_PLAYER_DIFFICULTY;
+                 const waveReward = Math.round(
+                     (WAVE_CLEAR_BASE_GOLD + (currentWave * WAVE_CLEAR_GOLD_PER_WAVE))
+                     * (0.75 + difficultyProgress * 0.25)
+                 );
                  score += waveReward;
                  mathScore += WAVE_CLEAR_GOLD_PER_WAVE * 2; // Or your scoring logic
-                 console.log(`Wave ${currentWave} spawning complete! Bonus: +${waveReward} Gold/Score`);
+                 console.log(`Wave ${currentWave} cleared! Bonus: +${waveReward} Gold`);
                  updateScoreDisplay(); // Update UI
 
                  // Optional visual flash for score display...
-                 const scoreElement = document.getElementById('scoreDisplay');
+                 const scoreElement = document.querySelector('#scoreDisplay .resource-card.gold');
                  if (scoreElement) {
-                     scoreElement.style.transition = 'background-color 0.1s ease-in-out';
-                     scoreElement.style.backgroundColor = 'lightgoldenrodyellow';
+                     scoreElement.style.transition = 'box-shadow 0.1s ease-in-out';
+                     scoreElement.style.boxShadow = '0 0 0 2px rgba(243, 201, 105, .6)';
                      setTimeout(() => {
-                         scoreElement.style.backgroundColor = '';
+                         scoreElement.style.boxShadow = '';
                      }, 200);
                  }
             }
 
             // --- Transition back to INTERMISSION ---
             waveState = 'INTERMISSION';                 // Change state
-            waveTimer = BASE_INTERMISSION_DURATION; // Set timer for the break
+            const difficultyProgress = playerDifficulty / MAX_PLAYER_DIFFICULTY;
+            waveTimer = Math.round(BASE_INTERMISSION_DURATION * (1.3 - difficultyProgress * 0.3));
             isChampionWave = false;                 // Reset champion flag for the next wave
-            console.log(`Wave ${currentWave} spawning complete. Starting intermission.`);
+            console.log(`Wave ${currentWave} cleared. Starting intermission.`);
+            updateWavePreview(currentWave + 1);
             // Update display for the start of the intermission
              updateWaveStatusDisplay(`Wave ${currentWave} Complete! Prepare for Wave ${currentWave + 1}...`);
              // --- End Transition ---
@@ -2533,7 +2911,184 @@ remove() {
     } // End SPAWNING state
 } // End updateWaveLogic
 
+    const isLocalTestEnvironment = (() => {
+        const hostname = window.location.hostname;
+        return hostname === 'localhost'
+            || hostname === '127.0.0.1'
+            || hostname === '[::1]'
+            || hostname.endsWith('.app.github.dev')
+            || hostname.endsWith('.github.dev')
+            || hostname.endsWith('.githubpreview.dev');
+    })();
+
+    function writeCheatOutput(message) {
+        const output = document.getElementById('cheatConsoleOutput');
+        if (!output) return;
+
+        const line = document.createElement('p');
+        line.textContent = `› ${message}`;
+        output.appendChild(line);
+        while (output.children.length > 8) {
+            output.firstElementChild.remove();
+        }
+        output.scrollTop = output.scrollHeight;
+    }
+
+    function setCheatConsoleOpen(isOpen) {
+        if (!isLocalTestEnvironment) return;
+        const dialog = document.getElementById('cheatConsole');
+        const input = document.getElementById('cheatCommandInput');
+        if (!dialog) return;
+
+        dialog.hidden = !isOpen;
+        dialog.setAttribute('aria-hidden', String(!isOpen));
+        if (isOpen && input) input.focus();
+    }
+
+    function clearEnemiesForCheat() {
+        const clearedCount = enemies.length;
+        enemies.forEach(enemy => { enemy.isMarkedForRemoval = true; });
+        projectiles.forEach(projectile => {
+            if (projectile.target && projectile.target.isEnemy) projectile.done = true;
+        });
+        return clearedCount;
+    }
+
+    function executeCheatCommand(commandText) {
+        const [command = '', ...args] = commandText.trim().toLowerCase().split(/\s+/);
+        if (!command) return;
+        if (!gameRunning) {
+            writeCheatOutput('Cheats are available while a game is running.');
+            return;
+        }
+
+        switch (command) {
+            case 'help':
+                writeCheatOutput('gold [amount] · spawn [melee|archer|mage|champion|enemy]');
+                writeCheatOutput('next_wave · clear · heal · speed [1|2|4] · difficulty [0-4|name]');
+                break;
+            case 'gold': {
+                const amount = args.length === 0 ? 500 : Number(args[0]);
+                if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+                    writeCheatOutput('Usage: gold [amount] (1–1000000).');
+                    break;
+                }
+                cheatsUsed = true;
+                score += amount;
+                updateScoreDisplay();
+                writeCheatOutput(`Added ${amount} gold. Total: ${score}.`);
+                break;
+            }
+            case 'spawn': {
+                const type = args[0] || 'enemy';
+                if (!['melee', 'archer', 'mage', 'champion', 'enemy'].includes(type)) {
+                    writeCheatOutput('Usage: spawn [melee|archer|mage|champion|enemy].');
+                    break;
+                }
+                if (type === 'champion') {
+                    if (championExists) {
+                        writeCheatOutput('A player Champion is already deployed.');
+                        break;
+                    }
+                    spawnChampion({ free: true });
+                } else {
+                    spawnUnit(type, { free: true, bypassCapacity: true });
+                }
+                cheatsUsed = true;
+                writeCheatOutput(`Spawned ${type} for testing.`);
+                break;
+            }
+            case 'next':
+            case 'next_wave': {
+                cheatsUsed = true;
+                const clearedCount = clearEnemiesForCheat();
+                startNextWave();
+                writeCheatOutput(`Skipped to wave ${currentWave}; cleared ${clearedCount} enemies. No wave reward granted.`);
+                break;
+            }
+            case 'clear':
+                cheatsUsed = true;
+                writeCheatOutput(`Marked ${clearEnemiesForCheat()} enemies for removal.`);
+                break;
+            case 'heal':
+                cheatsUsed = true;
+                castle.hp = castle.maxHp;
+                units.forEach(unit => { unit.hp = unit.maxHp; });
+                writeCheatOutput('Restored the castle and all allied units to full health.');
+                break;
+            case 'speed': {
+                const speeds = [1, 2, 4];
+                if (args.length > 0) {
+                    const requestedSpeed = Number(args[0]);
+                    if (!speeds.includes(requestedSpeed)) {
+                        writeCheatOutput('Usage: speed [1|2|4].');
+                        break;
+                    }
+                    gameSpeedMultiplier = requestedSpeed;
+                } else {
+                    const currentIndex = speeds.indexOf(gameSpeedMultiplier);
+                    gameSpeedMultiplier = speeds[(currentIndex + 1) % speeds.length];
+                }
+                cheatsUsed = true;
+                writeCheatOutput(`Simulation speed: ${gameSpeedMultiplier}x.`);
+                break;
+            }
+            case 'difficulty': {
+                const difficultyNames = ['very easy', 'easy', 'normal', 'hard', 'very hard'];
+                if (args.length === 0) {
+                    writeCheatOutput(`Difficulty: ${difficultyNames[playerDifficulty]} (${playerDifficulty}/4).`);
+                    break;
+                }
+                const requestedDifficulty = args.join(' ');
+                const difficultyIndex = /^\d$/.test(requestedDifficulty)
+                    ? Number(requestedDifficulty)
+                    : difficultyNames.indexOf(requestedDifficulty);
+                if (!Number.isInteger(difficultyIndex) || difficultyIndex < MIN_PLAYER_DIFFICULTY || difficultyIndex > MAX_PLAYER_DIFFICULTY) {
+                    writeCheatOutput('Usage: difficulty [0-4|very easy|easy|normal|hard|very hard].');
+                    break;
+                }
+                cheatsUsed = true;
+                playerDifficulty = difficultyIndex;
+                updateDifficultyDisplay();
+                writeCheatOutput(`Difficulty set to ${difficultyNames[playerDifficulty]}; current wave is unchanged.`);
+                break;
+            }
+            default:
+                writeCheatOutput(`Unknown command "${command}". Type help.`);
+        }
+    }
+
+    document.getElementById('cheatCommandForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = document.getElementById('cheatCommandInput');
+        if (!input) return;
+        executeCheatCommand(input.value);
+        input.value = '';
+        input.focus();
+    });
+
+    document.getElementById('cheatConsoleClose').addEventListener('click', () => setCheatConsoleOpen(false));
+    document.getElementById('cheatConsole').addEventListener('click', event => {
+        if (event.target.id === 'cheatConsole') setCheatConsoleOpen(false);
+    });
+
 	  function handleKeyPress(event) {
+    if (event.key === 'F2' && isLocalTestEnvironment) {
+        event.preventDefault();
+        const dialog = document.getElementById('cheatConsole');
+        setCheatConsoleOpen(Boolean(dialog && dialog.hidden));
+        return;
+    }
+
+    const dialog = document.getElementById('cheatConsole');
+    if (dialog && !dialog.hidden) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            setCheatConsoleOpen(false);
+        }
+        return;
+    }
+
     // Ignore key presses if the game isn't running
     if (!gameRunning) return;
 
@@ -2651,8 +3206,11 @@ remove() {
     // Load existing scores
     const currentHighScores = await loadHighScoresFromFirebase();
 
-    // Check if the current score is a high score
-    if (isHighScore(mathScore, currentHighScores)) {
+    // Test runs using cheats are not eligible for the shared leaderboard.
+    if (cheatsUsed) {
+        finalScoreDisplay.textContent += ' — test cheats used; score not submitted.';
+        displayHighScores(currentHighScores, highScoreContainer.id);
+    } else if (isHighScore(mathScore, currentHighScores)) {
         console.log("New High Score!");
         finalScoreDisplay.textContent += " - New High Score!";
 
@@ -2727,11 +3285,10 @@ remove() {
     }
 
 
-       function gameLoop() {
+       function runGameFrame() {
         if (!gameRunning) return;
 
-        // --- Clear canvas & Draw static ---
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawBattlefieldBackground();
         drawCastle();
 
         // --- Update Game State ---
@@ -2763,73 +3320,124 @@ remove() {
         });
 
 
-           // --- Draw Effects (Shockwave, Mana Pulse, Slam Anim, Rally Aura) ---
-        // Draw these BEFORE drawing units if you want them underneath,
-        // or AFTER if you want them on top (adjust z-index if needed or draw order).
-        // Let's assume drawing them first (underneath) is okay for now.
-        ctx.save(); // Save context state for effect drawing
-        units.forEach(unit => {
-            if (!unit.isMarkedForRemoval) { // Only draw effects for active units
+        // Draw ability effects beneath units, with hit flashes drawn on each unit.
+        const effectTime = performance.now();
+        ctx.save();
+        units.concat(enemies).forEach(unit => {
+            if (unit.isMarkedForRemoval) return;
 
-                // 1. Draw Mage Bounce Shockwave (Orange/Red Expanding Ring)
-                if (unit instanceof Mage && unit.shockwaveActive && unit.shockwaveTimer > 0) {
-                    const progress = 1.0 - (unit.shockwaveTimer / unit.shockwaveDuration);
-                    const currentRadius = unit.shockwaveMaxRadius * progress;
-                    const opacity = 1.0 - progress;
-                    const safeOpacity = Math.max(0, opacity);
-                    ctx.strokeStyle = `rgba(255, 100, 0, ${safeOpacity})`; // Orange-Red
-                    ctx.lineWidth = Math.max(1, 4 * (1.0 - progress) + 1); // Thinning line
+            const knockbackSpeed = Math.hypot(unit.bounceVelX, unit.bounceVelY);
+            if (knockbackSpeed > 0.6) {
+                const trailPower = unit.knockbackEffectStrength || 0.6;
+                const isChampionSlam = trailPower > 1;
+                ctx.save();
+                ctx.translate(unit.x, unit.y);
+                ctx.rotate(Math.atan2(unit.bounceVelY, unit.bounceVelX));
+                ctx.globalAlpha = Math.min(isChampionSlam ? 0.98 : 0.55, knockbackSpeed / 10 * trailPower);
+                ctx.strokeStyle = unit.knockbackColor || '#b9f5e8';
+                ctx.shadowColor = unit.knockbackColor || '#b9f5e8';
+                ctx.shadowBlur = isChampionSlam ? 8 : 2;
+                ctx.lineCap = 'round';
+                const trailCount = isChampionSlam ? 5 : 3;
+                for (let i = 0; i < trailCount; i++) {
+                    const offset = (i - (trailCount - 1) / 2) * (isChampionSlam ? 4 : 5);
+                    ctx.lineWidth = isChampionSlam ? (i === 2 ? 3 : 1.5) : (i === 1 ? 2 : 1);
                     ctx.beginPath();
-                    ctx.arc(unit.x, unit.y, currentRadius, 0, Math.PI * 2);
-                    if (safeOpacity > 0.05) {
-                        ctx.stroke();
-                    }
+                    ctx.moveTo(-unit.radius - 2, offset);
+                    ctx.lineTo(
+                        -unit.radius - 8 - Math.min(knockbackSpeed, 8) * (isChampionSlam ? 1.8 : 0.7),
+                        offset
+                    );
+                    ctx.stroke();
                 }
+                ctx.restore();
+            }
 
-                // 2. Draw Mage Mana Charge Pulse (Blue Pulsing Fill)
-                if (unit instanceof Mage && unit.isFleeingOOM) { // Triggered by state flag
-                    const progress = unit.manaChargeAnimTimer / unit.manaChargeAnimDuration;
-                    const angle = progress * Math.PI * 2;
-                    const pulseFactor = (Math.sin(angle - Math.PI / 2) + 1) / 2; // 0 -> 1 -> 0
-                    const currentRadius = (unit.radius * 0.5) + (unit.manaChargeMaxRadius - unit.radius * 0.5) * pulseFactor;
-                    const currentOpacity = unit.manaChargeBaseOpacity * pulseFactor;
-                    const safeOpacity = Math.max(0, currentOpacity);
-                    ctx.fillStyle = `rgba(52, 152, 219, ${safeOpacity})`; // Blue
+            if (unit instanceof Mage && unit.isFleeingOOM) {
+                const progress = unit.manaChargeAnimTimer / unit.manaChargeAnimDuration;
+                const pulseFactor = (Math.sin(progress * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+                const currentRadius = unit.radius * 0.5 + (unit.manaChargeMaxRadius - unit.radius * 0.5) * pulseFactor;
+                ctx.fillStyle = `rgba(52, 152, 219, ${unit.manaChargeBaseOpacity * pulseFactor})`;
+                ctx.beginPath();
+                ctx.arc(unit.x, unit.y, currentRadius, 0, Math.PI * 2);
+                if (currentRadius > 1) ctx.fill();
+            }
+
+            if (unit instanceof Champion && unit.slamAnimActive && unit.slamAnimTimer > 0) {
+                const progress = Math.min(1, 1 - unit.slamAnimTimer / unit.slamAnimDuration);
+                const easedProgress = 1 - Math.pow(1 - progress, 2);
+                const radius = Math.max(2, unit.slamAnimMaxRadius * easedProgress);
+                const opacity = 1 - progress;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+
+                const shockwaveGlow = ctx.createRadialGradient(
+                    unit.x,
+                    unit.y,
+                    radius * 0.48,
+                    unit.x,
+                    unit.y,
+                    Math.max(radius, 2)
+                );
+                shockwaveGlow.addColorStop(0, 'rgba(255, 206, 75, 0)');
+                shockwaveGlow.addColorStop(0.55, 'rgba(255, 206, 75, 0)');
+                shockwaveGlow.addColorStop(0.84, `rgba(255, 195, 59, ${opacity * 0.24})`);
+                shockwaveGlow.addColorStop(1, 'rgba(255, 226, 130, 0)');
+                ctx.fillStyle = shockwaveGlow;
+                ctx.beginPath();
+                ctx.arc(unit.x, unit.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = `rgba(255, 205, 72, ${opacity * 0.98})`;
+                ctx.lineWidth = 6 * opacity + 2;
+                ctx.beginPath();
+                ctx.arc(unit.x, unit.y, radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = `rgba(255, 245, 196, ${opacity * 0.88})`;
+                ctx.lineWidth = 2.5 * opacity + 1;
+                ctx.beginPath();
+                ctx.arc(unit.x, unit.y, radius * 0.84, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = `rgba(255, 218, 105, ${opacity * 0.92})`;
+                ctx.lineWidth = 2.5 * opacity + 1;
+                for (let i = 0; i < 14; i++) {
+                    const angle = i * Math.PI * 2 / 14 - effectTime * 0.0008;
                     ctx.beginPath();
-                    ctx.arc(unit.x, unit.y, currentRadius, 0, Math.PI * 2);
-                    if (safeOpacity > 0.05 && currentRadius > 1) {
-                        ctx.fill();
-                    }
+                    ctx.moveTo(unit.x + Math.cos(angle) * radius * 0.82, unit.y + Math.sin(angle) * radius * 0.82);
+                    ctx.lineTo(unit.x + Math.cos(angle) * radius * 1.06, unit.y + Math.sin(angle) * radius * 1.06);
+                    ctx.stroke();
                 }
+                ctx.restore();
+            }
 
-                // 3. Draw Champion Slam Animation (Yellow Expanding Ring)
-                if (unit instanceof Champion && unit.slamAnimActive && unit.slamAnimTimer > 0) {
-                    const progress = 1.0 - (unit.slamAnimTimer / unit.slamAnimDuration);
-                    const currentRadius = unit.slamAnimMaxRadius * progress;
-                    const opacity = 1.0 - progress;
-                    const safeOpacity = Math.max(0, opacity);
-                    ctx.strokeStyle = `rgba(255, 255, 150, ${safeOpacity})`; // Pale Yellow
-                    ctx.lineWidth = Math.max(1, 6 * (1.0 - progress) + 1); // Thicker effect?
+            if (unit instanceof Champion && unit.rallyDurationTimer > 0) {
+                const rallyProgress = unit.rallyDurationTimer / CHAMPION_RALLY_DURATION;
+                const rallyOpacity = 0.2 + rallyProgress * 0.3;
+                const phase = effectTime / 350;
+                ctx.save();
+                ctx.globalAlpha = rallyOpacity;
+                ctx.strokeStyle = '#f3c969';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(unit.x, unit.y, unit.radius * 1.65 + Math.sin(phase) * 2, 0, Math.PI * 2);
+                ctx.stroke();
+                for (let i = 0; i < 3; i++) {
+                    const angle = phase + i * Math.PI * 2 / 3;
+                    ctx.fillStyle = '#fff0ad';
                     ctx.beginPath();
-                    ctx.arc(unit.x, unit.y, currentRadius, 0, Math.PI * 2);
-                    if (safeOpacity > 0.05) {
-                        ctx.stroke();
-                    }
-                }
-
-                // 4. Draw Champion Rally Aura (on Champion itself) (Fading Gold Fill)
-                if (unit instanceof Champion && unit.rallyDurationTimer > 0) {
-                    const rallyProgress = unit.rallyDurationTimer / CHAMPION_RALLY_DURATION; // 1 down to 0
-                    const rallyOpacity = 0.2 + rallyProgress * 0.3; // Fades from 0.5 to 0.2
-                    ctx.fillStyle = `rgba(255, 215, 0, ${rallyOpacity})`; // Fading Gold aura fill?
-                    ctx.beginPath();
-                    ctx.arc(unit.x, unit.y, unit.radius * 1.2, 0, Math.PI * 2); // Aura slightly larger
+                    ctx.arc(
+                        unit.x + Math.cos(angle) * unit.radius * 1.65,
+                        unit.y + Math.sin(angle) * unit.radius * 1.65,
+                        2,
+                        0,
+                        Math.PI * 2
+                    );
                     ctx.fill();
                 }
-
-            } // End if(!unit.isMarkedForRemoval)
-        }); // End units.forEach for effects
-        ctx.restore(); // Restore context state after drawing effects
+                ctx.restore();
+            }
+        });
+        ctx.restore();
         // --- END Draw Effects ---
 
         // Draw Enemies
@@ -2868,6 +3476,148 @@ remove() {
         projectiles.forEach(p => {
             if (!p.done && p.draw) p.draw();
         });
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        units.concat(enemies).forEach(unit => {
+            if (unit.pushEffectTimer <= 0 || unit.pushEffectDuration <= 0) return;
+
+            const progress = 1 - unit.pushEffectTimer / unit.pushEffectDuration;
+            const opacity = unit.pushEffectTimer / unit.pushEffectDuration;
+            const strength = unit.pushEffectStrength || 1;
+            const radius = unit.radius * (1.35 + progress * (strength > 1 ? 1.1 : 0.65));
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            ctx.strokeStyle = unit.pushEffectColor;
+            ctx.shadowColor = unit.pushEffectColor;
+            ctx.shadowBlur = strength > 1 ? 10 : 6;
+            ctx.lineWidth = strength > 1 ? 3.5 : 2;
+            ctx.beginPath();
+            ctx.arc(unit.x, unit.y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        });
+
+        units.forEach(unit => {
+            if (!(unit instanceof Mage) || !unit.shockwaveActive || unit.shockwaveTimer <= 0) return;
+
+            const progress = Math.min(1, 1 - unit.shockwaveTimer / unit.shockwaveDuration);
+            const easedProgress = 1 - Math.pow(1 - progress, 2);
+            const radius = 18 + (unit.shockwaveMaxRadius - 18) * easedProgress;
+            const opacity = 0.28 + 0.72 * (1 - progress);
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            ctx.globalCompositeOperation = 'lighter';
+
+            const waveFill = ctx.createRadialGradient(
+                unit.x,
+                unit.y,
+                radius * 0.58,
+                unit.x,
+                unit.y,
+                radius
+            );
+            waveFill.addColorStop(0, 'rgba(86, 145, 255, 0)');
+            waveFill.addColorStop(0.55, 'rgba(86, 145, 255, 0)');
+            waveFill.addColorStop(0.84, 'rgba(93, 158, 255, 0.18)');
+            waveFill.addColorStop(1, 'rgba(163, 205, 255, 0.34)');
+            ctx.fillStyle = waveFill;
+            ctx.beginPath();
+            ctx.arc(unit.x, unit.y, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#82b8ff';
+            ctx.shadowColor = '#5598ff';
+            ctx.shadowBlur = 7;
+            ctx.lineWidth = 2.8;
+            ctx.setLineDash([12, 9]);
+            ctx.lineDashOffset = -effectTime / 34;
+            ctx.beginPath();
+            ctx.arc(unit.x, unit.y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.shadowBlur = 3;
+            ctx.strokeStyle = 'rgba(207, 228, 255, 0.58)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(unit.x, unit.y, radius * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(216, 232, 255, 0.78)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 8; i++) {
+                const angle = i * Math.PI / 4 + effectTime * 0.0007;
+                ctx.beginPath();
+                ctx.moveTo(
+                    unit.x + Math.cos(angle) * radius * 0.9,
+                    unit.y + Math.sin(angle) * radius * 0.9
+                );
+                ctx.lineTo(
+                    unit.x + Math.cos(angle) * radius * 1.04,
+                    unit.y + Math.sin(angle) * radius * 1.04
+                );
+                ctx.stroke();
+            }
+            ctx.restore();
+        });
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        units.forEach(unit => {
+            if (
+                unit.isMarkedForRemoval ||
+                !unit.isBeingHealed ||
+                !Number.isFinite(unit.healSourceX) ||
+                !Number.isFinite(unit.healSourceY)
+            ) {
+                return;
+            }
+
+            const sourceX = unit.healSourceX;
+            const sourceY = unit.healSourceY;
+            const controlX = (sourceX + unit.x) / 2;
+            const controlY = (sourceY + unit.y) / 2 - 12;
+            const pulse = (Math.sin(effectTime / 110) + 1) / 2;
+            ctx.save();
+            ctx.globalAlpha = 0.8;
+            ctx.shadowColor = '#7fffc1';
+            ctx.shadowBlur = 10;
+            const beam = ctx.createLinearGradient(sourceX, sourceY, unit.x, unit.y);
+            beam.addColorStop(0, 'rgba(86, 230, 160, 0.2)');
+            beam.addColorStop(0.5, 'rgba(180, 255, 213, 1)');
+            beam.addColorStop(1, 'rgba(86, 230, 160, 0.35)');
+            ctx.strokeStyle = beam;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 5]);
+            ctx.lineDashOffset = -effectTime / 45;
+            ctx.beginPath();
+            ctx.moveTo(sourceX, sourceY);
+            ctx.quadraticCurveTo(controlX, controlY, unit.x, unit.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            for (let i = 0; i < 3; i++) {
+                const t = (effectTime / 650 + i / 3) % 1;
+                const inverseT = 1 - t;
+                const particleX = inverseT * inverseT * sourceX + 2 * inverseT * t * controlX + t * t * unit.x;
+                const particleY = inverseT * inverseT * sourceY + 2 * inverseT * t * controlY + t * t * unit.y;
+                ctx.fillStyle = '#e2ffed';
+                ctx.beginPath();
+                ctx.arc(particleX, particleY, 2.5 + pulse, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 0.5 + pulse * 0.35;
+            ctx.strokeStyle = '#83ffc0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(unit.x, unit.y, unit.radius * (1.5 + pulse * 0.15), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        });
+        ctx.restore();
         // --- END DRAW PHASE ---
 
 
@@ -2901,11 +3651,18 @@ remove() {
              return; // Stop loop if game over
          }
 
-        // Request next frame
-        requestAnimationFrame(gameLoop);
-    } // End gameLoop
+    } // End runGameFrame
+
+    function gameLoop() {
+        if (!gameRunning) return;
+        for (let frame = 0; frame < gameSpeedMultiplier && gameRunning; frame++) {
+            runGameFrame();
+        }
+        if (gameRunning) requestAnimationFrame(gameLoop);
+    }
 	  
     updateScoreDisplay();
+    updateDifficultyDisplay();
     askMathProblem();
      currentWave = 0; // Start before Wave 1
     waveState = 'INTERMISSION';
