@@ -151,7 +151,7 @@ const firebaseConfig = {
         <section class="cheat-console-panel">
             <header class="cheat-console-header">
                 <div>
-                    <p class="cheat-console-kicker">Local testing only</p>
+                    <p class="cheat-console-kicker">Game testing tools</p>
                     <h2 id="cheatConsoleTitle">Developer console</h2>
                 </div>
                 <button id="cheatConsoleClose" class="cheat-console-close" type="button" aria-label="Close developer console">×</button>
@@ -239,6 +239,19 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
         console.error('Unable to load Tiny Dungeon sprite atlas from assets/tiny-dungeon/tilemap.png.');
     });
     tinyDungeonAtlas.src = 'assets/tiny-dungeon/tilemap.png';
+    function loadPixemithSprite(path) {
+        const sprite = new Image();
+        sprite.addEventListener('error', () => {
+            console.error(`Unable to load Pixemith character sprite from ${path}.`);
+        });
+        sprite.src = path;
+        return sprite;
+    }
+    const pixemithSprites = {
+        melee: loadPixemithSprite('assets/pixemith/knight_ash_olive[1].png'),
+        archer: loadPixemithSprite('assets/pixemith/archer_sand_olive[1].png'),
+        mage: loadPixemithSprite('assets/pixemith/mage_night_olive[1].png')
+    };
     const tinyTownAtlas = new Image();
     let tinyTownAtlasLoaded = false;
     let battlefieldBackgroundCanvas = null;
@@ -361,6 +374,62 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
             tinyDungeonAtlas,
             (tile % 12) * 17, Math.floor(tile / 12) * 17, 16, 16,
             centerX - size / 2, centerY - size / 2, size, size
+        );
+        targetContext.restore();
+        return true;
+    }
+
+    function pixemithDirectionRow(dx, dy) {
+        if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 1 : 2;
+        return dy < 0 ? 3 : 0;
+    }
+
+    function isPixemithSpriteLoaded(type) {
+        const sprite = pixemithSprites[type];
+        return Boolean(sprite && sprite.complete && sprite.naturalWidth);
+    }
+
+    function startPixemithAction(unit, target = null) {
+        const now = performance.now();
+        if (unit.pixemithActionStartedAt !== null && now - unit.pixemithActionStartedAt < 400) return;
+        if (target) {
+            unit.pixemithDirectionRow = pixemithDirectionRow(target.x - unit.x, target.y - unit.y);
+        }
+        unit.pixemithActionStartedAt = now;
+    }
+
+    function drawPixemithUnitSprite(targetContext, unit, size) {
+        const sprite = pixemithSprites[unit.type];
+        if (!sprite || !sprite.complete || !sprite.naturalWidth) return false;
+
+        const frameWidth = 16;
+        const frameHeight = 24;
+        const now = performance.now();
+        const actionElapsed = unit.pixemithActionStartedAt === null
+            ? Infinity
+            : now - unit.pixemithActionStartedAt;
+        let row = unit.pixemithDirectionRow;
+        let frame;
+
+        if (actionElapsed < 400) {
+            row += 8;
+            frame = Math.floor(actionElapsed / 100);
+        } else if (unit.pixemithIsMoving) {
+            row += 4;
+            frame = Math.floor(now / 120) % 4;
+        } else {
+            frame = Math.floor(now / 500) % 2;
+        }
+
+        const drawWidth = size;
+        const drawHeight = size * frameHeight / frameWidth;
+
+        targetContext.save();
+        targetContext.imageSmoothingEnabled = false;
+        targetContext.drawImage(
+            sprite,
+            frame * frameWidth, row * frameHeight, frameWidth, frameHeight,
+            unit.x - drawWidth / 2, unit.y - drawHeight / 2, drawWidth, drawHeight
         );
         targetContext.restore();
         return true;
@@ -1053,6 +1122,9 @@ function updateChampionButtonDisplay() {
         this.spriteTile = type === 'enemy'
 	    ? ENEMY_SPRITE_TILE
             : UNIT_SPRITE_TILES[type] ?? UNIT_SPRITE_TILES.melee;
+        this.pixemithDirectionRow = 0;
+        this.pixemithIsMoving = false;
+        this.pixemithActionStartedAt = null;
 	this.bounceVelX = 0; // Current velocity component from bounce X
         this.bounceVelY = 0; // Current velocity component from bounce Y
         this.bounceDecay = 0.95; // Velocity retained each frame (e.g., 0.92 = loses 8% per frame)
@@ -1153,7 +1225,9 @@ function updateChampionButtonDisplay() {
         ctx.lineWidth = this.type === 'mage' ? 1.5 : 2;
         ctx.stroke();
 
-        if (!drawTinyDungeonSprite(ctx, this.spriteTile, this.x, this.y, spriteSize)) {
+        const spriteDrawn = drawPixemithUnitSprite(ctx, this, spriteSize)
+            || drawTinyDungeonSprite(ctx, this.spriteTile, this.x, this.y, spriteSize);
+        if (!spriteDrawn) {
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
             ctx.fillStyle = this.color;
@@ -1197,7 +1271,8 @@ function updateChampionButtonDisplay() {
         const barWidth = spriteSize;
         const barHeight = 4;
         const barX = this.x - barWidth / 2;
-        const barY = this.y - spriteSize / 2 - 6;
+        const spriteHeight = isPixemithSpriteLoaded(this.type) ? spriteSize * 1.5 : spriteSize;
+        const barY = this.y - spriteHeight / 2 - 6;
         const healthRatio = Math.max(0, this.hp / this.maxHp);
         drawGameBar(barX, barY, barWidth, barHeight, healthRatio, healthBarColor(healthRatio));
       }
@@ -1453,6 +1528,12 @@ function updateChampionButtonDisplay() {
 
         this.x += moveX;
         this.y += moveY;
+        if (pixemithSprites[this.type]) {
+            this.pixemithIsMoving = Math.hypot(moveX, moveY) > 0.01;
+            if (this.pixemithIsMoving && performance.now() - (this.pixemithActionStartedAt ?? -Infinity) >= 400) {
+                this.pixemithDirectionRow = pixemithDirectionRow(moveX, moveY);
+            }
+        }
 
         // --- Post-Movement Actions ---
         this.enforceBounds();
@@ -1510,6 +1591,7 @@ function updateChampionButtonDisplay() {
             // --- END FIX ---
 	    const damageDealt = this.attackDamage * this.rallyMultiplier;
           target.hp -= damageDealt;
+	    if (this.type === 'melee') startPixemithAction(this, target);
 	    // --- ADD LOG ---
            if (this.type === 'enemy_champion' || target.type === 'enemy_champion' || this.type === 'champion' || target.type === 'champion') {
                console.log(` -> Damage Dealt: ${damageDealt.toFixed(1)}, Target HP After: ${target.hp.toFixed(0)}`);
@@ -1542,6 +1624,7 @@ function updateChampionButtonDisplay() {
         if (this.cooldown <= 0 && target && target.hp > 0) {
           projectiles.push(new Projectile(this.x, this.y, target, this.projectileDamage, this)); // Pass damage and owner
           this.cooldown = this.attackCooldown;
+          startPixemithAction(this, target);
 	  playSound(sndArcherFire);
         }
       }
@@ -2226,6 +2309,7 @@ remove() {
                    if (bestTarget.hp > oldHp) {
                        // Healing was successful, now subtract mana
                        this.currentMana -= this.healManaCost; // Subtract cost
+                       startPixemithAction(this, bestTarget);
                        bestTarget.isBeingHealed = true;
                        bestTarget.healSourceX = this.x;
                        bestTarget.healSourceY = this.y;
@@ -2263,6 +2347,7 @@ remove() {
           }
           // Sufficient mana, proceed:
           this.currentMana -= this.bounceManaCost; // Subtract cost
+          startPixemithAction(this);
           // --- END MANA CHECK ---
           // --- START ADDITION: Trigger Shockwave ---
           this.shockwaveActive = true;
@@ -2307,7 +2392,8 @@ remove() {
           const barWidth = spriteSize;
           const barHeight = 4;
           const barX = this.x - barWidth / 2;
-          const barY = this.y - spriteSize / 2 - 11;
+          const spriteHeight = isPixemithSpriteLoaded(this.type) ? spriteSize * 1.5 : spriteSize;
+          const barY = this.y - spriteHeight / 2 - 11;
           drawGameBar(barX, barY, barWidth, barHeight, manaRatio, GAME_PALETTE.mana);
       }
     } // End of Mage Class
@@ -2911,16 +2997,6 @@ remove() {
     } // End SPAWNING state
 } // End updateWaveLogic
 
-    const isLocalTestEnvironment = (() => {
-        const hostname = window.location.hostname;
-        return hostname === 'localhost'
-            || hostname === '127.0.0.1'
-            || hostname === '[::1]'
-            || hostname.endsWith('.app.github.dev')
-            || hostname.endsWith('.github.dev')
-            || hostname.endsWith('.githubpreview.dev');
-    })();
-
     function writeCheatOutput(message) {
         const output = document.getElementById('cheatConsoleOutput');
         if (!output) return;
@@ -2935,7 +3011,6 @@ remove() {
     }
 
     function setCheatConsoleOpen(isOpen) {
-        if (!isLocalTestEnvironment) return;
         const dialog = document.getElementById('cheatConsole');
         const input = document.getElementById('cheatCommandInput');
         if (!dialog) return;
@@ -3073,7 +3148,7 @@ remove() {
     });
 
 	  function handleKeyPress(event) {
-    if (event.key === 'F2' && isLocalTestEnvironment) {
+    if (event.key === 'F2') {
         event.preventDefault();
         const dialog = document.getElementById('cheatConsole');
         setCheatConsoleOpen(Boolean(dialog && dialog.hidden));
