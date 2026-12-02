@@ -205,12 +205,12 @@ const CHAMPION_ATTACK_DAMAGE = 12;
 const CHAMPION_ATTACK_COOLDOWN = 55; // Frames
 const CHAMPION_ATTACK_RANGE = 40;
 
-const CHAMPION_RALLY_COOLDOWN = 1400; // Frames (20 seconds)
-const CHAMPION_RALLY_DURATION = 500; // Frames (5 seconds)
+const CHAMPION_RALLY_COOLDOWN = 1400; // Simulation frames (~23.3 game seconds at 60 FPS)
+const CHAMPION_RALLY_DURATION = 500; // Simulation frames (~8.3 game seconds at 60 FPS)
 const CHAMPION_RALLY_RANGE = 200;
-const CHAMPION_RALLY_BUFF_PERCENT = 0.50; // +30% damage
+const CHAMPION_RALLY_BUFF_PERCENT = 0.50; // +50% damage
 
-const CHAMPION_SLAM_COOLDOWN = 800; // Frames (25 seconds)
+const CHAMPION_SLAM_COOLDOWN = 800; // Simulation frames (~13.3 game seconds at 60 FPS)
 const CHAMPION_SLAM_TRIGGER_RANGE = 100; // Enemy must be this close to trigger
 const CHAMPION_SLAM_EFFECT_RANGE = 400; // Affects enemies within this range
 const CHAMPION_SLAM_INITIAL_SPEED = 7.0; // Push speed
@@ -252,6 +252,117 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
         archer: loadPixemithSprite('assets/pixemith/archer_sand_olive[1].png'),
         mage: loadPixemithSprite('assets/pixemith/mage_night_olive[1].png')
     };
+    const GOLEM_TYPE = 'enemy';
+    const WIND_ELEMENTAL_TYPE = 'wind_elemental';
+    const SHADOW_FLAME_TYPE = 'shadow_flame';
+    const WIND_TORNADO_DURATION = 42;
+    const WIND_TORNADO_ATTACK_INTERVAL = 7;
+    const WIND_TORNADO_REFERENCE_DISTANCE = 90;
+    const WIND_TORNADO_STOP_GAP = 8;
+    const WIND_TORNADO_PULL_SPEED = 7;
+    const WIND_TORNADO_THROW_SPEED = 11;
+    const SHADOW_FLAME_SPECIAL_ATTACK_INTERVAL = 6;
+    const SHADOW_BURN_ATTACK_INTERVAL = 7;
+    const SHADOW_BURN_DURATION = 120;
+    const SHADOW_BURN_TICK_INTERVAL = 20;
+    const SHADOW_BURN_DAMAGE = 6;
+    const SHADOW_BURN_FRAME_DURATION_MS = 120;
+    const SHADOW_BURN_SOURCE = { x: 587, y: 587, width: 133, height: 154 };
+    const MAGE_FIREBALL_INTERCEPT_RANGE = 22;
+    const MAGE_FIREBALL_INTERCEPT_MANA_COST = 20;
+    const MAGE_FIREBALL_INTERCEPT_COOLDOWN = 360;
+    const SHADOW_CURSE_DURATION = 180;
+    const SHADOW_CURSE_RANGE = 130;
+    const SHADOW_CURSE_COOLDOWN_RATE = 0.5;
+    const SHADOW_TELEPORT_TRIGGER_RANGE = 90;
+    const SHADOW_TELEPORT_SURROUND_COUNT = 4;
+    const SHADOW_TELEPORT_DISTANCE = 220;
+    const SHADOW_FLAME_MAX_MANA = 100;
+    const SHADOW_FLAME_BLINK_MANA_COST = 45;
+    const SHADOW_FLAME_MANA_REGEN_RATE = 0.1;
+    const SHADOW_TELEPORT_FRAME_DURATION_MS = 55;
+    const SHADOW_TELEPORT_PHASE_DURATION_MS = 330;
+    const SHADOW_TELEPORT_EFFECT_DURATION_MS = SHADOW_TELEPORT_PHASE_DURATION_MS * 2;
+    const SHADOW_FIREBALL_FRAME_WIDTH = 60;
+    const SHADOW_FIREBALL_FRAME_HEIGHT = 16;
+    const SHADOW_FIREBALL_FRAME_COUNT = 16;
+    const SHADOW_FIREBALL_FRAME_DURATION_MS = 1000 / 30;
+    const ELEMENTAL_ENEMY_PROFILES = {
+        [GOLEM_TYPE]: {
+            name: 'golem',
+            spritePaths: {
+                static: 'assets/elemental/golem/RockGolem_Sprite_Static.png',
+                idle: 'assets/elemental/golem/RockGolem_Idle_6f.png',
+                move: 'assets/elemental/golem/RockGolem_Move_6f.png',
+                attack: 'assets/elemental/golem/RockGolem_Attack_4f.png',
+                special: 'assets/elemental/golem/RockGolem_Special_8f.png',
+                death: 'assets/elemental/golem/RockGolem_Death_4f.png'
+            },
+            frameCounts: { idle: 6, move: 6, attack: 4, special: 8, death: 4 },
+            frameDurations: { idle: 150, move: 100, attack: 120, special: 100, death: 110 }
+        },
+        [WIND_ELEMENTAL_TYPE]: {
+            name: 'wind elemental',
+            spritePaths: {
+                static: 'assets/elemental/wind/WindElemental_Sprite_Static.png',
+                idle: 'assets/elemental/wind/WindElemental_Idle_6f.png',
+                move: 'assets/elemental/wind/WindElemental_Move_6f.png',
+                attack: 'assets/elemental/wind/WindElemental_Attack_6f[1].png',
+                special: 'assets/elemental/wind/WindElemental_Special_6f.png',
+                death: 'assets/elemental/wind/WindElemental_Death_6f.png'
+            },
+            frameCounts: { idle: 6, move: 6, attack: 6, special: 6, death: 6 },
+            frameDurations: { idle: 150, move: 100, attack: 90, special: 100, death: 110 }
+        },
+        [SHADOW_FLAME_TYPE]: {
+            name: 'shadow flame',
+            spritePaths: {
+                static: 'assets/elemental/shadow/ShadowFlame_Sprite_Static.png',
+                idle: 'assets/elemental/shadow/ShadowFlame_Idle_6f.png',
+                move: 'assets/elemental/shadow/ShadowFlame_Move_6f.png',
+                attack: 'assets/elemental/shadow/ShadowFlame_Attack_6f.png',
+                special: 'assets/elemental/shadow/LightningOrb_Special_6f.png',
+                death: 'assets/elemental/shadow/ShadowFlame_Death_6f.png'
+            },
+            frameCounts: { idle: 6, move: 6, attack: 3, special: 6, death: 6 },
+            frameDurations: { idle: 150, move: 100, attack: 90, special: 100, death: 110 }
+        }
+    };
+    const ELEMENTAL_ENEMY_FRAME_SIZE = 64;
+    const elementalEnemySprites = Object.fromEntries(
+        Object.entries(ELEMENTAL_ENEMY_PROFILES).map(([type, profile]) => [
+            type,
+            Object.fromEntries(
+                Object.entries(profile.spritePaths).map(([state, path]) => {
+                    const sprite = new Image();
+                    sprite.addEventListener('error', () => {
+                        console.error(`Unable to load ${profile.name} sprite for ${state} from ${path}.`);
+                    });
+                    if (state === 'static') {
+                        sprite.addEventListener('load', renderWavePreviewSprites);
+                    }
+                    sprite.src = path;
+                    return [state, sprite];
+                })
+            )
+        ])
+    );
+    const shadowBurnSprites = [1, 2, 3, 4].map(frame => {
+        const sprite = new Image();
+        sprite.addEventListener('error', () => {
+            console.error(`Unable to load Shadow Flame burn sprite from assets/flame/Fogo_${frame}.png.`);
+        });
+        sprite.src = `assets/flame/Fogo_${frame}.png`;
+        return sprite;
+    });
+    const shadowFireballSprite = new Image();
+    shadowFireballSprite.addEventListener('error', () => {
+        console.error('Unable to load Shadow Flame fireball sprite from assets/flame/Fireball.png.');
+    });
+    shadowFireballSprite.src = 'assets/flame/Fireball.png';
+    function isElementalEnemyType(type) {
+        return Object.hasOwn(ELEMENTAL_ENEMY_PROFILES, type);
+    }
     const tinyTownAtlas = new Image();
     let tinyTownAtlasLoaded = false;
     let battlefieldBackgroundCanvas = null;
@@ -389,8 +500,341 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
         return Boolean(sprite && sprite.complete && sprite.naturalWidth);
     }
 
+    function isElementalEnemySpriteLoaded(type, state) {
+        const sprite = elementalEnemySprites[type]?.[state];
+        return Boolean(sprite && sprite.complete && sprite.naturalWidth);
+    }
+
+    function drawShadowBurnEffect(targetContext, unit) {
+        if (unit.shadowBurnTimer <= 0) return;
+        const elapsed = gameNow() - (unit.shadowBurnStartedAt ?? gameNow());
+        const frame = Math.floor(elapsed / SHADOW_BURN_FRAME_DURATION_MS) % shadowBurnSprites.length;
+        const sprite = shadowBurnSprites[frame];
+        if (!sprite.complete || !sprite.naturalWidth) return;
+
+        const width = unit.radius * 2.8;
+        const height = unit.radius * 3.2;
+        targetContext.save();
+        targetContext.globalAlpha = 1;
+        targetContext.globalCompositeOperation = 'lighter';
+        targetContext.shadowColor = '#ff5b24';
+        targetContext.shadowBlur = 24;
+        targetContext.imageSmoothingEnabled = false;
+        targetContext.drawImage(
+            sprite,
+            SHADOW_BURN_SOURCE.x,
+            SHADOW_BURN_SOURCE.y,
+            SHADOW_BURN_SOURCE.width,
+            SHADOW_BURN_SOURCE.height,
+            unit.x - width / 2,
+            unit.y - height * 0.72,
+            width,
+            height
+        );
+        targetContext.restore();
+    }
+
+    function playElementalEnemyAnimation(unit, state) {
+        unit.enemyAnimation = state;
+        unit.enemyAnimationStartedAt = gameNow();
+    }
+
+    function advanceAttackCooldown(unit) {
+        if (unit.cooldown <= 0) return;
+        const cooldownRate = unit.shadowCurseTimer > 0
+            ? SHADOW_CURSE_COOLDOWN_RATE
+            : 1;
+        unit.cooldown = Math.max(0, unit.cooldown - cooldownRate);
+    }
+
+    function updateShadowEffects(unit) {
+        if (unit.hp <= 0) {
+            unit.shadowTeleportEffect = null;
+            stopShadowBurnSound(unit);
+            return;
+        }
+
+        if (unit.type === SHADOW_FLAME_TYPE && unit.currentMana < unit.maxMana) {
+            unit.currentMana = Math.min(
+                unit.maxMana,
+                unit.currentMana + SHADOW_FLAME_MANA_REGEN_RATE
+            );
+        }
+        if (unit.shadowTeleportEffect
+            && gameNow() - unit.shadowTeleportEffect.startedAt >= SHADOW_TELEPORT_EFFECT_DURATION_MS) {
+            unit.shadowTeleportEffect = null;
+        }
+        if (unit.shadowBurnTimer > 0) {
+            unit.shadowBurnTimer--;
+            unit.shadowBurnTickTimer--;
+            if (unit.shadowBurnTickTimer <= 0) {
+                unit.hp -= SHADOW_BURN_DAMAGE;
+                unit.shadowBurnTickTimer = SHADOW_BURN_TICK_INTERVAL;
+                unit.damageFlashTimer = FLASH_DURATION;
+                unit.impactColor = '#ff8052';
+            }
+            if (unit.shadowBurnTimer <= 0) {
+                unit.shadowBurnStartedAt = null;
+                stopShadowBurnSound(unit);
+            }
+        }
+        if (unit.shadowCurseTimer > 0) unit.shadowCurseTimer--;
+    }
+
+    function stopShadowBurnSound(unit) {
+        if (!unit.shadowBurnSoundVoice) return;
+        unit.shadowBurnSoundVoice.pause();
+        unit.shadowBurnSoundVoice = null;
+    }
+
+    function applyShadowBurn(target, refreshActive = false) {
+        if (target.shadowBurnTimer > 0 && !refreshActive) return false;
+        stopShadowBurnSound(target);
+        target.shadowBurnStartedAt = gameNow();
+        target.shadowBurnTimer = SHADOW_BURN_DURATION;
+        target.shadowBurnTickTimer = SHADOW_BURN_TICK_INTERVAL;
+        target.shadowBurnSoundVoice = playSound(sndBurn);
+        return true;
+    }
+
+    function startShadowFlameCurse(unit) {
+        for (const defender of units) {
+            if (defender.hp <= 0 || defender.isMarkedForRemoval) continue;
+            if (Math.hypot(unit.x - defender.x, unit.y - defender.y) <= SHADOW_CURSE_RANGE) {
+                defender.shadowCurseTimer = Math.max(defender.shadowCurseTimer, SHADOW_CURSE_DURATION);
+            }
+        }
+    }
+
+    function teleportShadowFlame(unit, target) {
+        const fromX = unit.x;
+        const fromY = unit.y;
+        const awayX = unit.x - target.x;
+        const awayY = unit.y - target.y;
+        const baseAngle = Math.hypot(awayX, awayY) > 0
+            ? Math.atan2(awayY, awayX)
+            : -Math.PI / 2;
+        let destination = null;
+        let greatestDistance = -Infinity;
+
+        for (let direction = 0; direction < 8; direction++) {
+            const angle = baseAngle + direction * Math.PI / 4;
+            const x = fromX + Math.cos(angle) * SHADOW_TELEPORT_DISTANCE;
+            const y = fromY + Math.sin(angle) * SHADOW_TELEPORT_DISTANCE;
+            if (x < SAFE_MARGIN || x > canvas.width - SAFE_MARGIN
+                || y < SAFE_MARGIN || y > canvas.height - SAFE_MARGIN) continue;
+
+            const distanceFromTarget = Math.hypot(x - target.x, y - target.y);
+            if (distanceFromTarget > greatestDistance) {
+                destination = { x, y };
+                greatestDistance = distanceFromTarget;
+            }
+        }
+
+        if (!destination) {
+            destination = {
+                x: Math.max(SAFE_MARGIN, Math.min(
+                    canvas.width - SAFE_MARGIN,
+                    fromX + Math.cos(baseAngle) * SHADOW_TELEPORT_DISTANCE
+                )),
+                y: Math.max(SAFE_MARGIN, Math.min(
+                    canvas.height - SAFE_MARGIN,
+                    fromY + Math.sin(baseAngle) * SHADOW_TELEPORT_DISTANCE
+                ))
+            };
+        }
+
+        playSound(sndShadowBlink);
+        unit.x = destination.x;
+        unit.y = destination.y;
+        unit.shadowTeleportEffect = {
+            fromX,
+            fromY,
+            toX: unit.x,
+            toY: unit.y,
+            startedAt: gameNow()
+        };
+    }
+
+    function startWindTornado(unit) {
+        const victims = units
+            .filter(defender => defender.hp > 0
+                && !defender.isMarkedForRemoval
+                && defender.type !== 'champion')
+            .map(defender => {
+                const distance = Math.hypot(unit.x - defender.x, unit.y - defender.y);
+                return {
+                    defender,
+                    strength: Math.min(1, WIND_TORNADO_REFERENCE_DISTANCE / Math.max(distance, 1))
+                };
+            });
+        if (victims.length === 0) return;
+
+        for (const { defender } of victims) {
+            defender.bounceVelX = 0;
+            defender.bounceVelY = 0;
+            defender.knockbackColor = null;
+            defender.knockbackEffectStrength = 0;
+            defender.pushEffectTimer = WIND_TORNADO_DURATION;
+            defender.pushEffectDuration = WIND_TORNADO_DURATION;
+            defender.pushEffectColor = '#8ceaf2';
+            defender.pushEffectStrength = 1;
+        }
+        playSound(sndTornadoPull);
+        unit.windTornado = { phase: 'pull', timer: WIND_TORNADO_DURATION, victims };
+    }
+
+    function updateWindTornado(unit) {
+        const tornado = unit.windTornado;
+        if (!tornado) return;
+
+        if (tornado.phase === 'pull') {
+            for (const { defender, strength } of tornado.victims) {
+                if (defender.hp <= 0 || defender.isMarkedForRemoval || defender.type === 'champion') continue;
+                const dx = unit.x - defender.x;
+                const dy = unit.y - defender.y;
+                const distance = Math.hypot(dx, dy);
+                const remainingDistance = distance - unit.radius - defender.radius - WIND_TORNADO_STOP_GAP;
+                if (remainingDistance <= 0) continue;
+
+                const slowdown = Math.min(1, remainingDistance / WIND_TORNADO_REFERENCE_DISTANCE);
+                const pullSpeed = Math.min(
+                    remainingDistance,
+                    WIND_TORNADO_PULL_SPEED * strength * slowdown
+                );
+                defender.x += dx / distance * pullSpeed;
+                defender.y += dy / distance * pullSpeed;
+                defender.enforceBounds();
+            }
+
+            tornado.timer--;
+            if (tornado.timer > 0) return;
+
+            for (const { defender, strength } of tornado.victims) {
+                if (defender.hp <= 0 || defender.isMarkedForRemoval || defender.type === 'champion') continue;
+                const angle = Math.random() * Math.PI * 2;
+                defender.bounceVelX = Math.cos(angle) * WIND_TORNADO_THROW_SPEED * strength;
+                defender.bounceVelY = Math.sin(angle) * WIND_TORNADO_THROW_SPEED * strength;
+                defender.knockbackColor = '#8ceaf2';
+                defender.knockbackEffectStrength = 1.2;
+                defender.pushEffectTimer = 20;
+                defender.pushEffectDuration = 20;
+                defender.pushEffectColor = '#b7f7ff';
+                defender.pushEffectStrength = 1.2;
+            }
+            unit.windTornado = null;
+        }
+    }
+
+    function playElementalEnemyAttackAnimation(unit) {
+        unit.enemyAttackCount++;
+        const currentAnimationElapsed = gameNow() - unit.enemyAnimationStartedAt;
+        const profile = ELEMENTAL_ENEMY_PROFILES[unit.type];
+        const currentAnimationDuration = profile.frameCounts[unit.enemyAnimation]
+            * profile.frameDurations[unit.enemyAnimation];
+        const isWindTornadoAttack = unit.type === WIND_ELEMENTAL_TYPE
+            && unit.enemyAttackCount % WIND_TORNADO_ATTACK_INTERVAL === 0;
+        const isShadowFlameCurseAttack = unit.type === SHADOW_FLAME_TYPE
+            && unit.enemyAttackCount % SHADOW_FLAME_SPECIAL_ATTACK_INTERVAL === 0;
+        if (isWindTornadoAttack) startWindTornado(unit);
+        if (isShadowFlameCurseAttack) startShadowFlameCurse(unit);
+        if (unit.enemyAnimation === 'special'
+            && !isWindTornadoAttack
+            && !isShadowFlameCurseAttack
+            && currentAnimationElapsed < currentAnimationDuration) {
+            return;
+        }
+        const isSpecialAttack = isWindTornadoAttack
+            || isShadowFlameCurseAttack
+            || (unit.type === GOLEM_TYPE && unit.enemyAttackCount % 4 === 0);
+        playElementalEnemyAnimation(unit, isSpecialAttack ? 'special' : 'attack');
+    }
+
+    function drawElementalEnemySprite(targetContext, unit, size) {
+        if (!isElementalEnemyType(unit.type)) return false;
+
+        const now = gameNow();
+        const profile = ELEMENTAL_ENEMY_PROFILES[unit.type];
+        const animationElapsed = unit.enemyAnimationStartedAt === null
+            ? Infinity
+            : now - unit.enemyAnimationStartedAt;
+        const animationDuration = profile.frameCounts[unit.enemyAnimation]
+            * profile.frameDurations[unit.enemyAnimation];
+        const isTeleporting = unit.type === SHADOW_FLAME_TYPE && unit.shadowTeleportEffect;
+        const teleportElapsed = isTeleporting
+            ? now - unit.shadowTeleportEffect.startedAt
+            : 0;
+        const isTeleportReappearing = isTeleporting
+            && teleportElapsed >= SHADOW_TELEPORT_PHASE_DURATION_MS;
+        const isDeathAnimation = unit.enemyAnimation === 'death';
+        const isActionAnimation = unit.enemyAnimation !== 'idle' && unit.enemyAnimation !== 'move';
+        let state;
+        if (isTeleporting) {
+            state = 'death';
+        } else if (isDeathAnimation) {
+            state = 'death';
+        } else if (unit.enemyAnimation === 'special'
+            && animationElapsed < animationDuration) {
+            state = unit.enemyAnimation;
+        } else if (unit.enemyIsAttacking) {
+            state = 'attack';
+        } else if (isActionAnimation && animationElapsed < animationDuration) {
+            state = unit.enemyAnimation;
+        } else {
+            state = unit.enemyIsMoving ? 'move' : 'idle';
+        }
+        const spriteState = isElementalEnemySpriteLoaded(unit.type, state)
+            ? state
+            : isElementalEnemySpriteLoaded(unit.type, 'static') ? 'static' : null;
+        const sprite = spriteState ? elementalEnemySprites[unit.type][spriteState] : null;
+        if (!sprite) return false;
+
+        const frameCount = profile.frameCounts[spriteState] || 1;
+        const frameDuration = profile.frameDurations[spriteState];
+        const frameTime = spriteState === 'idle'
+            || spriteState === 'move'
+            || (spriteState === 'attack' && unit.enemyIsAttacking)
+            ? now
+            : animationElapsed;
+        const teleportFrame = Math.min(
+            frameCount - 1,
+            Math.floor((teleportElapsed % SHADOW_TELEPORT_PHASE_DURATION_MS)
+                / SHADOW_TELEPORT_FRAME_DURATION_MS)
+        );
+        let frame;
+        if (spriteState === 'static') {
+            frame = 0;
+        } else if (isTeleporting) {
+            frame = isTeleportReappearing
+                ? frameCount - 1 - teleportFrame
+                : teleportFrame;
+        } else if (spriteState === 'death') {
+            frame = Math.min(frameCount - 1, Math.floor(frameTime / frameDuration));
+        } else {
+            frame = Math.floor(frameTime / frameDuration) % frameCount;
+        }
+        targetContext.save();
+        targetContext.imageSmoothingEnabled = false;
+        const drawX = isTeleporting && !isTeleportReappearing
+            ? unit.shadowTeleportEffect.fromX
+            : unit.x;
+        const drawY = isTeleporting && !isTeleportReappearing
+            ? unit.shadowTeleportEffect.fromY
+            : unit.y;
+        targetContext.translate(drawX, drawY);
+        if (unit.enemyFacingLeft) targetContext.scale(-1, 1);
+        targetContext.drawImage(
+            sprite,
+            frame * ELEMENTAL_ENEMY_FRAME_SIZE, 0,
+            ELEMENTAL_ENEMY_FRAME_SIZE, ELEMENTAL_ENEMY_FRAME_SIZE,
+            -size / 2, -size / 2, size, size
+        );
+        targetContext.restore();
+        return true;
+    }
+
     function startPixemithAction(unit, target = null) {
-        const now = performance.now();
+        const now = gameNow();
         if (unit.pixemithActionStartedAt !== null && now - unit.pixemithActionStartedAt < 400) return;
         if (target) {
             unit.pixemithDirectionRow = pixemithDirectionRow(target.x - unit.x, target.y - unit.y);
@@ -404,7 +848,7 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
 
         const frameWidth = 16;
         const frameHeight = 24;
-        const now = performance.now();
+        const now = gameNow();
         const actionElapsed = unit.pixemithActionStartedAt === null
             ? Infinity
             : now - unit.pixemithActionStartedAt;
@@ -476,7 +920,14 @@ const MAX_PROB_SPAWN_2 = 0.50;            // Maksymalna szansa na 2 (np. 50%)
     let currentOperands = [0, 0];
     let currentOperator = '+';
     let gameRunning = true; // Flag to stop updates when game over
-    let gameSpeedMultiplier = 1;
+    const GAME_TICK_DURATION_MS = 1000 / 60;
+    let gameTimeMs = 0;
+    let gameSpeedAccumulator = 0;
+    let lastGameLoopAt = null;
+    let gameSpeedMultiplier = 0.75;
+    function gameNow() {
+        return gameTimeMs;
+    }
     let currentWave = 0;
     let waveState = 'INTERMISSION'; // Possible states: 'INTERMISSION', 'SPAWNING'
     let waveTimer = 0; // General timer for current phase (frames)
@@ -516,13 +967,19 @@ let championExists = false;
     const sndMeleeHit = new Audio('sounds/sword.mp3');
     const sndArrowHit = new Audio('sounds/shoot-hit.mp3');
     const sndMageBounce = new Audio('sounds/push.mp3');
-    const sndHealPulse = new Audio('sounds/heal.mp3'); // Keep this one short!
+    const sndHealPulse = new Audio('sounds/heal.mp3?v=2'); // Keep this one short!
     const sndMathCorrect = new Audio('sounds/correct-answer-sound.mp3');
     const sndMathIncorrect = new Audio('sounds/wrong-answer-sound.mp3');
     const sndWaveStart = new Audio('sounds/start-game.mp3');
     const sndGameOver = new Audio('sounds/game-over.mp3');
      const sndRallyCry = new Audio('sounds/rally_cry.mp3'); // Sound for rally activation
     const sndSlam = new Audio('sounds/slam_impact.mp3');   // Sound for slam activation
+     const sndGolemHit = new Audio('sounds/golem_hit.mp3');
+     const sndSwordAlternative = new Audio('sounds/sword_alternative.mp3');
+     const sndTornadoPull = new Audio('sounds/tornado_pull.mp3');
+     const sndShadowBlink = new Audio('sounds/shadow_blink.mp3');
+     const sndFireball = new Audio('sounds/fireball.mp3');
+     const sndBurn = new Audio('sounds/burn.mp3');
     const sndChampionAttack = []; // Array to hold the attack sounds
     // --- Preload the champion attack sounds ---
 console.log(`Preloading ${NUM_CHAMPION_ATTACK_SOUNDS} champion attack sounds...`);
@@ -553,6 +1010,13 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
     sndMathIncorrect.volume = 1;
     sndWaveStart.volume = 1;
     sndGameOver.volume = 1;
+    sndGolemHit.volume = 0.7;
+    sndSwordAlternative.volume = 0.5;
+    sndTornadoPull.volume = 0.65;
+    sndTornadoPull.playbackRate = 3;
+    sndShadowBlink.volume = 0.7;
+    sndFireball.volume = 0.65;
+    sndBurn.volume = 0.55;
     const castle = {
       x: canvas.width / 2,
       y: canvas.height - 80,
@@ -666,7 +1130,7 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
     function playSound(sound) {
         if (!sound || typeof sound.play !== 'function' || typeof sound.cloneNode !== 'function') {
             console.warn('Attempted to play invalid sound object:', sound);
-            return;
+            return null;
         }
 
         const pool = getSoundVoicePool(sound);
@@ -677,7 +1141,7 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
         }
         if (pool.startsInWindow >= MAX_SOUND_STARTS_PER_WINDOW) {
             // Drop excess hits instead of letting stale effects queue up.
-            return;
+            return null;
         }
 
         let voice = pool.voices.find(candidate =>
@@ -689,7 +1153,7 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
             return;
         }
         if (!voice) {
-            return;
+            return null;
         }
 
         const activeVoices = pool.voices.filter(candidate => !candidate.paused && !candidate.ended);
@@ -704,10 +1168,17 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
         if (playback && typeof playback.catch === 'function') {
             playback.catch(error => console.warn('Audio playback failed:', error));
         }
+        return voice;
     }
 
     prepareSoundVoices(sndMeleeHit);
     prepareSoundVoices(sndArcherFire);
+    prepareSoundVoices(sndGolemHit);
+    prepareSoundVoices(sndSwordAlternative);
+    prepareSoundVoices(sndTornadoPull);
+    prepareSoundVoices(sndShadowBlink);
+    prepareSoundVoices(sndFireball);
+    prepareSoundVoices(sndBurn);
 	  
    function updateScoreDisplay() {
      document.getElementById('score').innerText = score;
@@ -1110,18 +1581,37 @@ function updateChampionButtonDisplay() {
         this.x = x;
         this.y = y;
         this.type = type; // 'melee', 'archer', 'mage', 'enemy'
-        this.radius = (type === 'enemy' ? 12 : 10); // Enemy slightly bigger?
-        this.maxHp = (type === 'enemy' ? 120 : 150); // Enemies maybe slightly weaker?
+        this.radius = type === WIND_ELEMENTAL_TYPE ? 14
+            : type === GOLEM_TYPE || type === SHADOW_FLAME_TYPE ? 12
+                : 10;
+        this.maxHp = type === WIND_ELEMENTAL_TYPE ? 150
+            : type === GOLEM_TYPE ? 120
+                : type === SHADOW_FLAME_TYPE ? 90
+                    : 150;
         this.hp = this.maxHp;
+        this.shadowBurnTimer = 0;
+        this.shadowBurnTickTimer = 0;
+        this.shadowBurnStartedAt = null;
+        this.shadowBurnSoundVoice = null;
+        this.shadowCurseTimer = 0;
+        this.shadowTeleportEffect = null;
         this.target = null;
         this.cooldown = 0; // For attacks/abilities
 	this.rallyMultiplier = 1; // Default damage multiplier
 	this.isRallyBuffed = false; // <<< ADD THIS
 	this.isMarkedForRemoval = false; // Flag to mark unit for cleanup
-	this.isEnemy = (type === 'enemy' || type === 'enemy_champion');
-        this.spriteTile = type === 'enemy'
+	this.isEnemy = isElementalEnemyType(type) || type === 'enemy_champion';
+        this.spriteTile = isElementalEnemyType(type)
 	    ? ENEMY_SPRITE_TILE
             : UNIT_SPRITE_TILES[type] ?? UNIT_SPRITE_TILES.melee;
+        this.enemyAnimation = 'idle';
+        this.enemyAnimationStartedAt = null;
+        this.enemyIsMoving = false;
+        this.enemyIsAttacking = false;
+        this.enemyFacingLeft = false;
+        this.enemyAttackCount = 0;
+        this.enemyCastleAttackCooldown = 0;
+        this.windTornado = null;
         this.pixemithDirectionRow = 0;
         this.pixemithIsMoving = false;
         this.pixemithActionStartedAt = null;
@@ -1169,6 +1659,24 @@ function updateChampionButtonDisplay() {
              this.attackCooldown = 30;
             this.castleDamage = 0.2; // Damage per frame to castle
 	                break;
+          case WIND_ELEMENTAL_TYPE:
+            this.color = '#7ce4ec';
+            this.speed = 1.1 + Math.random() * 0.1;
+            this.range = 105;
+            this.attackDamage = 3;
+            this.attackCooldown = 45;
+            this.castleDamage = 0.25;
+            break;
+          case SHADOW_FLAME_TYPE:
+            this.color = '#8f56ad';
+            this.speed = 1.15;
+            this.range = 150;
+            this.attackDamage = 8;
+            this.attackCooldown = 50;
+            this.castleDamage = 0.36;
+            this.maxMana = SHADOW_FLAME_MAX_MANA;
+            this.currentMana = this.maxMana;
+            break;
 	 case 'champion': // Set defaults here if needed, but constructor overrides
          this.color = CHAMPION_COLOR;
          this.speed = CHAMPION_SPEED;
@@ -1191,6 +1699,7 @@ function updateChampionButtonDisplay() {
       }
 
       draw() {
+        const spriteSize = this.radius * (isElementalEnemyType(this.type) ? 5 : 2.5);
         // Body
           // --- START ADDITION: Draw Rally Buff Fading Aura ---
         if (this.isRallyBuffed && this.rallyBuffTimer > 0) {
@@ -1209,7 +1718,6 @@ function updateChampionButtonDisplay() {
         }
         // --- END ADDITION ---
 	
-        const spriteSize = this.radius * 2.5;
         const teamRingColor = this.isEnemy
             ? 'rgba(255, 104, 112, .9)'
             : this.type === 'champion' ? 'rgba(243, 201, 105, .95)'
@@ -1225,7 +1733,8 @@ function updateChampionButtonDisplay() {
         ctx.lineWidth = this.type === 'mage' ? 1.5 : 2;
         ctx.stroke();
 
-        const spriteDrawn = drawPixemithUnitSprite(ctx, this, spriteSize)
+        const spriteDrawn = drawElementalEnemySprite(ctx, this, spriteSize)
+            || drawPixemithUnitSprite(ctx, this, spriteSize)
             || drawTinyDungeonSprite(ctx, this.spriteTile, this.x, this.y, spriteSize);
         if (!spriteDrawn) {
             ctx.beginPath();
@@ -1236,8 +1745,29 @@ function updateChampionButtonDisplay() {
             ctx.lineWidth = 1;
             ctx.stroke();
         }
+        drawShadowBurnEffect(ctx, this);
 
-        if (this.damageFlashTimer > 0) {
+        if (this.shadowBurnTimer > 0 || this.shadowCurseTimer > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.8;
+            if (this.shadowBurnTimer > 0) {
+                ctx.strokeStyle = '#ff8052';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius * 1.75, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            if (this.shadowCurseTimer > 0) {
+                ctx.strokeStyle = '#a47bff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius * 1.95, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        if (this.damageFlashTimer > 0 && this.type !== SHADOW_FLAME_TYPE) {
             const progress = 1 - this.damageFlashTimer / FLASH_DURATION;
             const alpha = this.damageFlashTimer / FLASH_DURATION;
             const innerRadius = this.radius * 1.15 + progress * 2;
@@ -1267,24 +1797,54 @@ function updateChampionButtonDisplay() {
             ctx.restore();
         }
 
-        // Health bar
-        const barWidth = spriteSize;
-        const barHeight = 4;
-        const barX = this.x - barWidth / 2;
-        const spriteHeight = isPixemithSpriteLoaded(this.type) ? spriteSize * 1.5 : spriteSize;
-        const barY = this.y - spriteHeight / 2 - 6;
-        const healthRatio = Math.max(0, this.hp / this.maxHp);
-        drawGameBar(barX, barY, barWidth, barHeight, healthRatio, healthBarColor(healthRatio));
+        if (!this.shadowTeleportEffect) {
+            const barWidth = spriteSize;
+            const barHeight = 4;
+            const barX = this.x - barWidth / 2;
+            const spriteHeight = isPixemithSpriteLoaded(this.type) ? spriteSize * 1.5 : spriteSize;
+            const barY = this.y - spriteHeight / 2 - 6;
+            const healthRatio = Math.max(0, this.hp / this.maxHp);
+            drawGameBar(barX, barY, barWidth, barHeight, healthRatio, healthBarColor(healthRatio));
+            if (this.type === SHADOW_FLAME_TYPE) {
+                const manaRatio = Math.max(0, this.currentMana / this.maxMana);
+                drawGameBar(
+                    barX,
+                    barY - barHeight - 2,
+                    barWidth,
+                    barHeight,
+                    manaRatio,
+                    GAME_PALETTE.mana
+                );
+            }
+        }
       }
 
           update() {
+            updateWindTornado(this);
+        if (this.hp > 0) {
+            advanceAttackCooldown(this);
+            updateShadowEffects(this);
+        }
         // --- Initial Checks ---
         if (this.hp <= 0) {
-            this.remove();
+                stopShadowBurnSound(this);
+                if (this.windTornado) {
+                    this.windTornado.timer = 1;
+                    updateWindTornado(this);
+                }
+                if (isElementalEnemyType(this.type) && this.enemyAnimation !== 'death') {
+                    playElementalEnemyAnimation(this, 'death');
+                }
+                if (!isElementalEnemyType(this.type)
+                    || gameNow() - this.enemyAnimationStartedAt
+                        >= ELEMENTAL_ENEMY_PROFILES[this.type].frameCounts.death
+                            * ELEMENTAL_ENEMY_PROFILES[this.type].frameDurations.death) {
+                    this.remove();
+                }
             return;
         }
-        if (this.cooldown > 0) {
-            this.cooldown--;
+        if (this.enemyCastleAttackCooldown > 0) {
+            this.enemyCastleAttackCooldown--;
         }
         if (this.damageFlashTimer > 0) {
             this.damageFlashTimer--;
@@ -1299,6 +1859,7 @@ function updateChampionButtonDisplay() {
                 this.currentMana = Math.min(this.maxMana, this.currentMana + this.manaRegenRate);
             }
             if (this.bounceCooldown > 0) { this.bounceCooldown--; }
+            if (this.fireballInterceptCooldown > 0) this.fireballInterceptCooldown--;
             if (this.shockwaveActive) {
                 this.shockwaveTimer--;
                 if (this.shockwaveTimer <= 0) {
@@ -1316,10 +1877,43 @@ function updateChampionButtonDisplay() {
 
         // --- Find Target (Relevant for most types) ---
         // Find relevant target first
-        if (this.type === 'enemy') {
-            this.target = this.findNearest(units); // Target player units
+        if (isElementalEnemyType(this.type)) {
+            const availableTargets = this.type === SHADOW_FLAME_TYPE
+                ? units.filter(defender =>
+                    defender.hp > 0
+                    && !defender.isMarkedForRemoval
+                    && defender.shadowBurnTimer <= 0
+                )
+                : units;
+            this.target = this.findNearest(
+                availableTargets.length > 0 ? availableTargets : units
+            );
         } else if (this.type === 'melee' || this.type === 'archer') {
             this.target = this.findNearest(enemies); // Target enemies
+        }
+        if (this.type === SHADOW_FLAME_TYPE
+            && !this.shadowTeleportEffect
+            && this.currentMana >= SHADOW_FLAME_BLINK_MANA_COST) {
+            const nearbyDefenders = units.filter(defender =>
+                defender.hp > 0
+                && !defender.isMarkedForRemoval
+                && Math.hypot(this.x - defender.x, this.y - defender.y)
+                    <= SHADOW_TELEPORT_TRIGGER_RANGE
+            );
+            if (nearbyDefenders.length >= SHADOW_TELEPORT_SURROUND_COUNT) {
+                const centerX = nearbyDefenders.reduce((sum, defender) => sum + defender.x, 0)
+                    / nearbyDefenders.length;
+                const centerY = nearbyDefenders.reduce((sum, defender) => sum + defender.y, 0)
+                    / nearbyDefenders.length;
+                teleportShadowFlame(this, { x: centerX, y: centerY });
+                this.currentMana -= SHADOW_FLAME_BLINK_MANA_COST;
+            }
+        }
+        if (this.type === SHADOW_FLAME_TYPE && this.shadowTeleportEffect) {
+            this.enemyIsAttacking = false;
+            this.enemyIsMoving = false;
+            this.enforceBounds();
+            return;
         }
         // Mage target is handled within its own logic block
 
@@ -1335,12 +1929,37 @@ function updateChampionButtonDisplay() {
         // --- END ADDITION ---
         // --- Calculate Target/Goal Movement Based on Type ---
 
-        if (this.type === 'enemy') {
+        if (isElementalEnemyType(this.type)) {
             // --- Enemy Logic ---
+            this.enemyIsAttacking = false;
             const castleDist = this.distanceTo(castle);
             if (this.target) {
                 const dist = this.distanceTo(this.target);
-                if (dist <= this.range) {
+                if (this.type === SHADOW_FLAME_TYPE) {
+                    const idealDist = this.range * 0.8;
+                    if (dist < idealDist) {
+                        const dx = this.x - this.target.x;
+                        const dy = this.y - this.target.y;
+                        const fleeDist = Math.hypot(dx, dy);
+                        if (fleeDist > 0) {
+                            targetDX = dx / fleeDist;
+                            targetDY = dy / fleeDist;
+                        }
+                    } else if (dist > this.range) {
+                        const dx = this.target.x - this.x;
+                        const dy = this.target.y - this.y;
+                        const targetDist = Math.hypot(dx, dy);
+                        if (targetDist > 0) {
+                            targetDX = dx / targetDist;
+                            targetDY = dy / targetDist;
+                        }
+                    }
+                    if (dist <= this.range) {
+                        this.enemyIsAttacking = true;
+                        this.attack(this.target);
+                    }
+                } else if (dist <= this.range) {
+                    this.enemyIsAttacking = true;
                     this.attack(this.target);
                     targetDX = 0; targetDY = 0; // Stop moving when attacking
                 } else {
@@ -1350,9 +1969,25 @@ function updateChampionButtonDisplay() {
                     if (targetDist > 0) { targetDX = (dx / targetDist); targetDY = (dy / targetDist); }
                 }
             } else if (castleDist <= this.range) {
+                this.enemyIsAttacking = true;
                 if (castle.hp > 0) {
-                    castle.hp -= this.castleDamage;
-                    if (castle.hp <= 0) { gameOver(); return; }
+                    if (this.enemyCastleAttackCooldown <= 0) {
+                        playElementalEnemyAttackAnimation(this);
+                        if (this.type === SHADOW_FLAME_TYPE) {
+                            projectiles.push(new ShadowFireballProjectile(
+                                this.x,
+                                this.y,
+                                castle,
+                                this.castleDamage * this.attackCooldown,
+                                this
+                            ));
+                        }
+                        this.enemyCastleAttackCooldown = this.attackCooldown;
+                    }
+                    if (this.type !== SHADOW_FLAME_TYPE) {
+                        castle.hp -= this.castleDamage;
+                        if (castle.hp <= 0) { gameOver(); return; }
+                    }
                 }
                 targetDX = 0; targetDY = 0; // Stop moving
             } else {
@@ -1528,9 +2163,15 @@ function updateChampionButtonDisplay() {
 
         this.x += moveX;
         this.y += moveY;
+        if (isElementalEnemyType(this.type)) {
+            this.enemyIsMoving = Math.hypot(moveX, moveY) > 0.01;
+            if (Math.abs(moveX) > 0.01) {
+                this.enemyFacingLeft = moveX < 0;
+            }
+        }
         if (pixemithSprites[this.type]) {
             this.pixemithIsMoving = Math.hypot(moveX, moveY) > 0.01;
-            if (this.pixemithIsMoving && performance.now() - (this.pixemithActionStartedAt ?? -Infinity) >= 400) {
+            if (this.pixemithIsMoving && gameNow() - (this.pixemithActionStartedAt ?? -Infinity) >= 400) {
                 this.pixemithDirectionRow = pixemithDirectionRow(moveX, moveY);
             }
         }
@@ -1580,11 +2221,25 @@ function updateChampionButtonDisplay() {
            attack(target) {
         // Check if attack is possible (cooldown ready, valid target with HP)
         if (this.cooldown <= 0 && target && target.hp > 0) {
+            if (isElementalEnemyType(this.type)) playElementalEnemyAttackAnimation(this);
 	    // --- ADD LOG ---
           if (this.type === 'enemy_champion' || target.type === 'enemy_champion' || this.type === 'champion' || target.type === 'champion') {
                console.log(`Attack involving Champion: Attacker=${this.type}(${this.isEnemy?'E':'P'}) HP:${this.hp.toFixed(0)}, Target=${target.type}(${target.isEnemy?'E':'P'}) HP:${target.hp.toFixed(0)}`);
           }
           // --- END LOG ---
+
+            if (this.type === SHADOW_FLAME_TYPE) {
+                projectiles.push(new ShadowFireballProjectile(
+                    this.x,
+                    this.y,
+                    target,
+                    this.attackDamage,
+                    this
+                ));
+                playSound(sndFireball);
+                this.cooldown = this.attackCooldown;
+                return;
+            }
 
             // --- START FIX: Ensure oldHp is defined here ---
             const oldHp = target.hp; // Store target's HP *before* dealing damage
@@ -1592,6 +2247,23 @@ function updateChampionButtonDisplay() {
 	    const damageDealt = this.attackDamage * this.rallyMultiplier;
           target.hp -= damageDealt;
 	    if (this.type === 'melee') startPixemithAction(this, target);
+	    if (this.type === WIND_ELEMENTAL_TYPE
+	        && this.enemyAttackCount % WIND_TORNADO_ATTACK_INTERVAL !== 0
+	        && target.hp > 0) {
+	        const gustX = target.x - this.x;
+	        const gustY = target.y - this.y;
+	        const gustDistance = Math.hypot(gustX, gustY);
+	        if (gustDistance > 0) {
+	            target.bounceVelX = gustX / gustDistance * 2.2;
+	            target.bounceVelY = gustY / gustDistance * 2.2;
+	            target.knockbackColor = '#8ceaf2';
+	            target.knockbackEffectStrength = 0.8;
+	            target.pushEffectTimer = 14;
+	            target.pushEffectDuration = 14;
+	            target.pushEffectColor = '#8ceaf2';
+	            target.pushEffectStrength = 0.8;
+	        }
+	    }
 	    // --- ADD LOG ---
            if (this.type === 'enemy_champion' || target.type === 'enemy_champion' || this.type === 'champion' || target.type === 'champion') {
                console.log(` -> Damage Dealt: ${damageDealt.toFixed(1)}, Target HP After: ${target.hp.toFixed(0)}`);
@@ -1600,7 +2272,9 @@ function updateChampionButtonDisplay() {
 
             // Trigger damage flash
             target.damageFlashTimer = FLASH_DURATION;
-            target.impactColor = this.isEnemy ? '#ff858a' : '#fff0ad';
+            target.impactColor = this.type === WIND_ELEMENTAL_TYPE
+                ? '#b9f8ff'
+                : this.isEnemy ? '#ff858a' : '#fff0ad';
             target.impactAngle = Math.atan2(target.y - this.y, target.x - this.x);
 
             // Reset attacker's cooldown
@@ -1609,7 +2283,13 @@ function updateChampionButtonDisplay() {
             // Play hit sound only if damage was actually dealt (target hp decreased)
             // Now 'oldHp' is guaranteed to be defined in this scope
             if (target.hp < oldHp) {
-                 playSound(sndMeleeHit);
+                 if (this.type === GOLEM_TYPE) {
+                     playSound(sndGolemHit);
+                 } else if (this.type === 'melee') {
+                     playSound(Math.random() < 0.5 ? sndMeleeHit : sndSwordAlternative);
+                 } else {
+                     playSound(sndMeleeHit);
+                 }
             }
 
             // Check if the target died from this attack
@@ -1730,11 +2410,14 @@ remove() {
             return;
         }
 
-        // --- Tick Down Timers ---
-        // Basic attack cooldown
-        if (this.cooldown > 0) {
-            this.cooldown--;
+        advanceAttackCooldown(this);
+        updateShadowEffects(this);
+        if (this.hp <= 0) {
+            this.remove();
+            return;
         }
+
+        // --- Tick Down Timers ---
         // Rally ability cooldown
         if (this.rallyCooldownTimer > 0) {
             this.rallyCooldownTimer--;
@@ -2203,6 +2886,7 @@ remove() {
         this.manaRegenRate = 0.15; // Mana per frame (e.g., 0.15 * 60 = 9 mana/sec)
 
         this.bounceManaCost = 35; // Cost to perform bounce
+        this.fireballInterceptCooldown = 0;
         this.healManaCost = 0.8; // Cost per successful heal tick applied
         this.lowManaThreshold = this.healManaCost; // Flee if mana is below this
       }
@@ -2461,12 +3145,176 @@ remove() {
       }
 
       draw() {
+        const angle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#5c4033';
+        ctx.fillStyle = '#5c4033';
+        ctx.lineWidth = 1;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
+        ctx.moveTo(-3.5, 0);
+        ctx.lineTo(2, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(3.5, 0);
+        ctx.lineTo(1, -1.5);
+        ctx.lineTo(1, 1.5);
+        ctx.closePath();
         ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-2.5, -1.2);
+        ctx.lineTo(-1.5, 0);
+        ctx.lineTo(-2.5, 1.2);
+        ctx.stroke();
+        ctx.restore();
       }
     } // End of Projectile Class
+
+    class ShadowFireballProjectile {
+      constructor(x, y, target, damage, owner) {
+        this.x = x;
+        this.y = y;
+        this.target = target;
+        this.damage = damage;
+        this.owner = owner;
+        this.appliesBurn = owner?.type === SHADOW_FLAME_TYPE
+            && owner.enemyAttackCount % SHADOW_BURN_ATTACK_INTERVAL === 0;
+        this.refreshesBurn = false;
+        this.castleImpactPoint = target === castle
+          ? {
+              x: Math.max(castle.x - castle.width / 2, Math.min(x, castle.x + castle.width / 2)),
+              y: Math.max(castle.y - castle.height / 2, Math.min(y, castle.y + castle.height / 2))
+            }
+          : null;
+        this.speed = 4.5;
+        this.radius = 6;
+        this.startedAt = gameNow();
+        this.done = false;
+      }
+
+      tryInterceptByMage() {
+        if (this.owner?.type !== SHADOW_FLAME_TYPE) return false;
+
+        let enemyTarget = null;
+        let nearestEnemyDistance = Infinity;
+        for (const enemy of enemies) {
+          if (enemy.hp <= 0 || enemy.isMarkedForRemoval) continue;
+          const distance = Math.hypot(enemy.x - this.x, enemy.y - this.y);
+          if (distance < nearestEnemyDistance) {
+            nearestEnemyDistance = distance;
+            enemyTarget = enemy;
+          }
+        }
+        if (!enemyTarget) return false;
+
+        let interceptor = null;
+        let nearestMageDistance = Infinity;
+        for (const unit of units) {
+          if (!(unit instanceof Mage)
+              || unit.hp <= 0
+              || unit.isMarkedForRemoval
+              || unit.fireballInterceptCooldown > 0
+              || unit.currentMana < MAGE_FIREBALL_INTERCEPT_MANA_COST) {
+            continue;
+          }
+          const distance = Math.hypot(unit.x - this.x, unit.y - this.y);
+          if (distance <= MAGE_FIREBALL_INTERCEPT_RANGE && distance < nearestMageDistance) {
+            nearestMageDistance = distance;
+            interceptor = unit;
+          }
+        }
+        if (!interceptor) return false;
+
+        interceptor.currentMana -= MAGE_FIREBALL_INTERCEPT_MANA_COST;
+        interceptor.fireballInterceptCooldown = MAGE_FIREBALL_INTERCEPT_COOLDOWN;
+        this.owner = interceptor;
+        this.target = enemyTarget;
+        this.appliesBurn = true;
+        this.refreshesBurn = true;
+        this.castleImpactPoint = null;
+        this.startedAt = gameNow();
+        return true;
+      }
+
+      update() {
+        this.tryInterceptByMage();
+        if (!this.target || this.target.hp <= 0) {
+          this.done = true;
+          return;
+        }
+
+        const targetX = this.castleImpactPoint?.x ?? this.target.x;
+        const targetY = this.castleImpactPoint?.y ?? this.target.y;
+        const dx = targetX - this.x;
+        const dy = targetY - this.y;
+        const distance = Math.hypot(dx, dy);
+        const targetRadius = Number.isFinite(this.target.radius) ? this.target.radius : 0;
+        if (distance <= targetRadius + this.radius || distance <= this.speed) {
+          const multiplier = typeof this.owner?.rallyMultiplier === 'number'
+            ? this.owner.rallyMultiplier
+            : 1;
+          this.target.hp -= this.damage * multiplier;
+          if (this.target !== castle) {
+            this.target.damageFlashTimer = FLASH_DURATION;
+            this.target.impactColor = '#ff8052';
+            this.target.impactAngle = Math.atan2(dy, dx);
+            if (this.target.hp > 0 && this.appliesBurn) {
+              applyShadowBurn(this.target, this.refreshesBurn);
+            }
+          }
+          if (this.target.hp <= 0 && this.owner?.target === this.target) {
+            this.owner.target = null;
+          }
+          this.done = true;
+          return;
+        }
+
+        this.x += dx / distance * this.speed;
+        this.y += dy / distance * this.speed;
+      }
+
+      draw() {
+        const targetX = this.castleImpactPoint?.x ?? this.target.x;
+        const targetY = this.castleImpactPoint?.y ?? this.target.y;
+        const angle = Math.round(
+            Math.atan2(targetY - this.y, targetX - this.x) / (Math.PI / 4)
+        ) * (Math.PI / 4);
+        const elapsed = gameNow() - this.startedAt;
+        const frame = Math.min(
+            SHADOW_FIREBALL_FRAME_COUNT - 1,
+            Math.floor(elapsed / SHADOW_FIREBALL_FRAME_DURATION_MS)
+        );
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(angle);
+        ctx.imageSmoothingEnabled = false;
+        if (shadowFireballSprite.complete && shadowFireballSprite.naturalWidth) {
+          ctx.drawImage(
+            shadowFireballSprite,
+            frame * SHADOW_FIREBALL_FRAME_WIDTH,
+            0,
+            SHADOW_FIREBALL_FRAME_WIDTH,
+            SHADOW_FIREBALL_FRAME_HEIGHT,
+            -48,
+            -12.8,
+            96,
+            25.6
+          );
+        } else {
+          ctx.fillStyle = '#ff5b24';
+          ctx.beginPath();
+          ctx.ellipse(-2, 0, 10, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffe46b';
+          ctx.beginPath();
+          ctx.arc(3, 0, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    } // End of ShadowFireballProjectile Class
 
 	    // --- START UPDATED HIGH SCORE FUNCTIONS (v9 Syntax) ---
 
@@ -2581,7 +3429,7 @@ remove() {
     function spawnUnit(type, { free = false, bypassCapacity = false } = {}) {
       if (!gameRunning) return;
        // Only check cap for player units (not 'enemy')
-      if (type !== 'enemy' && type !== 'champion' && !bypassCapacity) {
+      if (!isElementalEnemyType(type) && type !== 'champion' && !bypassCapacity) {
           if (units.length >= currentArmyCap) {
               console.log(`Army cap reached (${currentArmyCap}). Cannot spawn ${type}.`);
               // Optional: Add visual feedback - flash the cap button red?
@@ -2592,7 +3440,7 @@ remove() {
       const costs = { melee: 10, archer: 15, mage: 50 };
       const cost = costs[type] || 0; // Default cost 0 if type not found
 
-      if (type !== 'enemy' && !free) { // Player unit spawn
+      if (!isElementalEnemyType(type) && !free) { // Player unit spawn
           if (score < cost) {
 	      playSound(sndNoGold);
               console.log(`Not enough gold to spawn ${type}. Need ${cost}, have ${score}`);
@@ -2606,7 +3454,7 @@ remove() {
 
       // Spawn player units near the castle, enemies near the top
       let spawnX, spawnY;
-      if (type === 'enemy') {
+      if (isElementalEnemyType(type)) {
           spawnX = Math.random() * (canvas.width - SAFE_MARGIN * 2) + SAFE_MARGIN;
           spawnY = SAFE_MARGIN + Math.random() * 50; // Spawn near top edge
       } else {
@@ -2627,7 +3475,7 @@ remove() {
           newUnit = new Unit(spawnX, spawnY, type);
       }
 
-      if (type === 'enemy') {
+      if (isElementalEnemyType(type)) {
           enemies.push(newUnit);
 	  playSound(sndEnemySpawn);
       } else {
@@ -2726,12 +3574,22 @@ remove() {
                 * (0.6 + difficultyProgress * 0.4))
         );
         const isChampionWave = waveNumber > 0 && waveNumber % ENEMY_CHAMPION_SPAWN_INTERVAL === 0;
+        const regularEnemyCount = enemyCount - Number(isChampionWave);
+        const windElementalCount = regularEnemyCount > 0
+            ? Math.max(1, Math.floor(regularEnemyCount / 4))
+            : 0;
+        const shadowFlameCount = waveNumber % 2 === 0
+            ? Math.min(1, Math.max(0, regularEnemyCount - windElementalCount))
+            : 0;
         const baseSpawnInterval = BASE_SPAWN_INTERVAL - (waveNumber - 1) * SPAWN_INTERVAL_DECREASE_PER_WAVE;
 
         return {
             enemyCount,
             isChampionWave,
-            regularEnemyCount: enemyCount - Number(isChampionWave),
+            regularEnemyCount,
+            windElementalCount,
+            shadowFlameCount,
+            golemCount: regularEnemyCount - windElementalCount - shadowFlameCount,
             spawnInterval: Math.max(
                 MIN_SPAWN_INTERVAL,
                 Math.round(baseSpawnInterval * (1.5 - difficultyProgress * 0.5))
@@ -2739,8 +3597,28 @@ remove() {
         };
     }
 
+    function getWaveEnemyType(plan, regularSpawnIndex) {
+        if (plan.regularEnemyCount <= 0) return GOLEM_TYPE;
+        const shadowCountThroughIndex = Math.floor(
+            (regularSpawnIndex + 1) * plan.shadowFlameCount / plan.regularEnemyCount
+        );
+        const shadowCountBeforeIndex = Math.floor(
+            regularSpawnIndex * plan.shadowFlameCount / plan.regularEnemyCount
+        );
+        if (shadowCountThroughIndex > shadowCountBeforeIndex) return SHADOW_FLAME_TYPE;
+
+        const nonShadowIndex = regularSpawnIndex - shadowCountThroughIndex;
+        const nonShadowCount = plan.regularEnemyCount - plan.shadowFlameCount;
+        const isWindElemental = Math.floor((nonShadowIndex + 1) * plan.windElementalCount / nonShadowCount)
+            > Math.floor(nonShadowIndex * plan.windElementalCount / nonShadowCount);
+        return isWindElemental ? WIND_ELEMENTAL_TYPE : GOLEM_TYPE;
+    }
+
     function renderWavePreviewSprites(root = document) {
-        if (!tinyDungeonAtlasLoaded) return;
+        if (!tinyDungeonAtlasLoaded
+            && !isElementalEnemySpriteLoaded(GOLEM_TYPE, 'static')
+            && !isElementalEnemySpriteLoaded(WIND_ELEMENTAL_TYPE, 'static')
+            && !isElementalEnemySpriteLoaded(SHADOW_FLAME_TYPE, 'static')) return;
 
         root.querySelectorAll('.preview-sprite').forEach(canvas => {
             const targetContext = canvas.getContext('2d');
@@ -2759,13 +3637,26 @@ remove() {
             targetContext.lineWidth = Math.max(1, canvas.width / 18);
             targetContext.stroke();
 
-            drawTinyDungeonSprite(
-                targetContext,
-                Number(canvas.dataset.spriteTile),
-                center,
-                center,
-                canvas.width * 0.82
-            );
+            const spriteKind = canvas.dataset.spriteKind;
+            if (isElementalEnemyType(spriteKind) && isElementalEnemySpriteLoaded(spriteKind, 'static')) {
+                const spriteSize = canvas.width * 0.82;
+                targetContext.save();
+                targetContext.imageSmoothingEnabled = false;
+                targetContext.drawImage(
+                    elementalEnemySprites[spriteKind].static,
+                    0, 0, ELEMENTAL_ENEMY_FRAME_SIZE, ELEMENTAL_ENEMY_FRAME_SIZE,
+                    center - spriteSize / 2, center - spriteSize / 2, spriteSize, spriteSize
+                );
+                targetContext.restore();
+            } else if (tinyDungeonAtlasLoaded) {
+                drawTinyDungeonSprite(
+                    targetContext,
+                    Number(canvas.dataset.spriteTile),
+                    center,
+                    center,
+                    canvas.width * 0.82
+                );
+            }
         });
     }
 
@@ -2776,22 +3667,36 @@ remove() {
         const spriteMarkup = (tile, size, className = '') => (
             `<canvas class="preview-sprite ${className}" width="${size}" height="${size}" data-sprite-tile="${tile}"></canvas>`
         );
-        const regularIcon = spriteMarkup(ENEMY_SPRITE_TILE, 28);
+        const elementalSpriteMarkup = (type, size, className = '') => (
+            `<canvas class="preview-sprite ${className}" width="${size}" height="${size}" data-sprite-kind="${type}"></canvas>`
+        );
         const championSpriteIcon = spriteMarkup(ENEMY_CHAMPION_SPRITE_TILE, 34, 'is-champion');
-        const rosterRegularIcon = spriteMarkup(ENEMY_SPRITE_TILE, 20, 'is-roster');
         const rosterChampionIcon = spriteMarkup(ENEMY_CHAMPION_SPRITE_TILE, 20, 'is-roster');
         const visibleRegulars = Math.min(plan.regularEnemyCount, 5);
-        const regularIcons = regularIcon.repeat(visibleRegulars);
+        const regularIcons = Array.from({ length: visibleRegulars }, (_, index) =>
+            elementalSpriteMarkup(getWaveEnemyType(plan, index), 28)
+        ).join('');
         const championIcon = plan.isChampionWave
             ? championSpriteIcon
             : '';
         const overflow = plan.regularEnemyCount > visibleRegulars
             ? `<span class="formation-overflow">+${plan.regularEnemyCount - visibleRegulars}</span>`
             : '';
+        const enemyRoster = [
+            plan.golemCount > 0
+                ? `<span class="preview-item">${elementalSpriteMarkup(GOLEM_TYPE, 20, 'is-roster')}<strong>${plan.golemCount}</strong> golems</span>`
+                : '',
+            plan.windElementalCount > 0
+                ? `<span class="preview-item">${elementalSpriteMarkup(WIND_ELEMENTAL_TYPE, 20, 'is-roster')}<strong>${plan.windElementalCount}</strong> wind elementals</span>`
+                : '',
+            plan.shadowFlameCount > 0
+                ? `<span class="preview-item">${elementalSpriteMarkup(SHADOW_FLAME_TYPE, 20, 'is-roster')}<strong>${plan.shadowFlameCount}</strong> shadow flames</span>`
+                : ''
+        ].join('');
         const roster = plan.isChampionWave
             ? `<span class="preview-item">${rosterChampionIcon}<strong>1</strong> champion</span>
-               <span class="preview-item">${rosterRegularIcon}<strong>${plan.regularEnemyCount}</strong> raiders</span>`
-            : `<span class="preview-item">${rosterRegularIcon}<strong>${plan.enemyCount}</strong> raiders</span>`;
+               ${enemyRoster}`
+            : enemyRoster;
 
         previewElement.innerHTML = `
             <div class="preview-topline">
@@ -2808,7 +3713,7 @@ remove() {
         renderWavePreviewSprites(previewElement);
         previewElement.setAttribute(
             'aria-label',
-            `Next wave ${waveNumber}: ${plan.enemyCount} enemies${plan.isChampionWave ? ', including one champion' : ''}.`
+            `Next wave ${waveNumber}: ${plan.enemyCount} enemies, including ${plan.golemCount} golems, ${plan.windElementalCount} wind elementals, and ${plan.shadowFlameCount} shadow flames${plan.isChampionWave ? ', plus one champion' : ''}.`
         );
     }
 
@@ -2936,8 +3841,8 @@ remove() {
            console.log(`%cENEMY CHAMPION ADDED to enemies array. Current enemies count: ${enemies.length}`, "color: red; font-weight: bold;");
            // --- END LOGS ---
                 } else {
-                    // Spawn a regular enemy using the standard spawn function
-                    spawnUnit('enemy');
+                    const regularSpawnIndex = enemiesSpawnedThisWave + i - Number(isChampionWave);
+                    spawnUnit(getWaveEnemyType(currentWavePlan, regularSpawnIndex));
                 }
             }
             // --- End Spawning Loop ---
@@ -3039,8 +3944,8 @@ remove() {
 
         switch (command) {
             case 'help':
-                writeCheatOutput('gold [amount] · spawn [melee|archer|mage|champion|enemy]');
-                writeCheatOutput('next_wave · clear · heal · speed [1|2|4] · difficulty [0-4|name]');
+                writeCheatOutput('gold [amount] · spawn [melee|archer|mage|champion|enemy_champion|golem|enemy|wind_elemental|shadow_flame]');
+                writeCheatOutput('next_wave · clear · heal · speed [0.5|0.75|1|2|4] · difficulty [0-4|name]');
                 break;
             case 'gold': {
                 const amount = args.length === 0 ? 500 : Number(args[0]);
@@ -3055,9 +3960,11 @@ remove() {
                 break;
             }
             case 'spawn': {
-                const type = args[0] || 'enemy';
-                if (!['melee', 'archer', 'mage', 'champion', 'enemy'].includes(type)) {
-                    writeCheatOutput('Usage: spawn [melee|archer|mage|champion|enemy].');
+                const requestedType = args[0] || 'golem';
+                const type = requestedType === 'golem' ? GOLEM_TYPE : requestedType;
+                if (!['melee', 'archer', 'mage', 'champion', 'enemy_champion', GOLEM_TYPE, WIND_ELEMENTAL_TYPE, SHADOW_FLAME_TYPE]
+                    .includes(type)) {
+                    writeCheatOutput('Usage: spawn [melee|archer|mage|champion|enemy_champion|golem|enemy|wind_elemental|shadow_flame].');
                     break;
                 }
                 if (type === 'champion') {
@@ -3066,11 +3973,16 @@ remove() {
                         break;
                     }
                     spawnChampion({ free: true });
+                } else if (type === 'enemy_champion') {
+                    const spawnX = Math.random() * (canvas.width - SAFE_MARGIN * 2) + SAFE_MARGIN;
+                    const spawnY = SAFE_MARGIN + Math.random() * 50;
+                    enemies.push(new Champion(spawnX, spawnY, true));
+                    playSound(sndEnemySpawn);
                 } else {
                     spawnUnit(type, { free: true, bypassCapacity: true });
                 }
                 cheatsUsed = true;
-                writeCheatOutput(`Spawned ${type} for testing.`);
+                writeCheatOutput(`Spawned ${requestedType} for testing.`);
                 break;
             }
             case 'next':
@@ -3092,11 +4004,11 @@ remove() {
                 writeCheatOutput('Restored the castle and all allied units to full health.');
                 break;
             case 'speed': {
-                const speeds = [1, 2, 4];
+                const speeds = [0.5, 0.75, 1, 2, 4];
                 if (args.length > 0) {
                     const requestedSpeed = Number(args[0]);
                     if (!speeds.includes(requestedSpeed)) {
-                        writeCheatOutput('Usage: speed [1|2|4].');
+                        writeCheatOutput('Usage: speed [0.5|0.75|1|2|4].');
                         break;
                     }
                     gameSpeedMultiplier = requestedSpeed;
@@ -3396,7 +4308,7 @@ remove() {
 
 
         // Draw ability effects beneath units, with hit flashes drawn on each unit.
-        const effectTime = performance.now();
+        const effectTime = gameNow();
         ctx.save();
         units.concat(enemies).forEach(unit => {
             if (unit.isMarkedForRemoval) return;
@@ -3728,9 +4640,17 @@ remove() {
 
     } // End runGameFrame
 
-    function gameLoop() {
+    function gameLoop(timestamp = performance.now()) {
         if (!gameRunning) return;
-        for (let frame = 0; frame < gameSpeedMultiplier && gameRunning; frame++) {
+        const elapsedMs = lastGameLoopAt === null
+            ? GAME_TICK_DURATION_MS
+            : Math.min(100, Math.max(0, timestamp - lastGameLoopAt));
+        lastGameLoopAt = timestamp;
+        gameSpeedAccumulator += elapsedMs / GAME_TICK_DURATION_MS * gameSpeedMultiplier;
+        const framesToRun = Math.floor(gameSpeedAccumulator);
+        gameSpeedAccumulator -= framesToRun;
+        for (let frame = 0; frame < framesToRun && gameRunning; frame++) {
+            gameTimeMs += GAME_TICK_DURATION_MS;
             runGameFrame();
         }
         if (gameRunning) requestAnimationFrame(gameLoop);
