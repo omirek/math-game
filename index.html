@@ -50,8 +50,8 @@ const firebaseConfig = {
                     <span class="wave-detail">Game starting...</span>
                 </div>
                 <div class="difficulty-status-row">
-                    <div id="difficultyStatus" aria-live="polite">Difficulty: Easy</div>
-                    <div id="difficultyMeter" class="difficulty-meter" role="meter" aria-label="Adaptive difficulty" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+                    <div id="difficultyStatus" aria-live="polite">Difficulty: Very Easy</div>
+                    <div id="difficultyMeter" class="difficulty-meter" role="meter" aria-label="Adaptive difficulty" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
                         <span></span><span></span><span></span><span></span><span></span>
                     </div>
                 </div>
@@ -130,9 +130,9 @@ const firebaseConfig = {
             <span class="battlefield-hint">Defend the keep · Answer to earn gold</span>
         </div>
         <div class="arena-frame">
-            <canvas id="gameCanvas" width="800" height="500" aria-label="Battlefield game view"></canvas>
+            <canvas id="gameCanvas" width="800" height="500" aria-label="Battlefield. Select an archer and click the castle to garrison it; click an archer in the castle to recall it." title="Click an archer, then the castle to garrison it. Click a garrisoned archer to send it back to the battlefield."></canvas>
         </div>
-        <div class="battlefield-footnote">Command your army · Protect the castle</div>
+        <div class="battlefield-footnote">Click an archer, then the castle to garrison it · click a garrisoned archer to recall</div>
     </main>
 
       <div id="correctAnswerOverlay">
@@ -208,6 +208,7 @@ const CHAMPION_RALLY_DURATION = 500; // Simulation frames (~8.3 game seconds at 
 const CHAMPION_RALLY_VISUAL_DURATION = 300; // Simulation frames (5 game seconds at 60 FPS)
 const CHAMPION_RALLY_RANGE = 200;
 const CHAMPION_RALLY_BUFF_PERCENT = 0.50; // +50% damage
+const CHAMPION_RALLY_SPEED_PERCENT = 0.50; // +50% movement speed
 
 const CHAMPION_SLAM_COOLDOWN = 800; // Simulation frames (~13.3 game seconds at 60 FPS)
 const CHAMPION_SLAM_TRIGGER_RANGE = 100; // Enemy must be this close to trigger
@@ -249,8 +250,27 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
     const pixemithSprites = {
         melee: loadPixemithSprite('assets/pixemith/knight_ash_olive[1].png'),
         archer: loadPixemithSprite('assets/pixemith/archer_sand_olive[1].png'),
-        mage: loadPixemithSprite('assets/pixemith/mage_night_olive[1].png')
+        mage: loadPixemithSprite('assets/pixemith/mage_night_olive[1].png'),
+        champion: loadPixemithSprite('assets/pixemith/knight_ash_olive[1].png')
     };
+    const mageLightningSprites = [
+        (() => {
+            const sprite = new Image();
+            sprite.addEventListener('error', () => {
+                console.error('Unable to load mage lightning sprite from assets/lightning/lightining1-Sheet.png.');
+            });
+            sprite.src = 'assets/lightning/lightining1-Sheet.png';
+            return sprite;
+        })(),
+        (() => {
+            const sprite = new Image();
+            sprite.addEventListener('error', () => {
+                console.error('Unable to load mage lightning sprite from assets/lightning/lightining2-Sheet.png.');
+            });
+            sprite.src = 'assets/lightning/lightining2-Sheet.png';
+            return sprite;
+        })()
+    ];
     const GOLEM_TYPE = 'enemy';
     const WIND_ELEMENTAL_TYPE = 'wind_elemental';
     const SHADOW_FLAME_TYPE = 'shadow_flame';
@@ -555,6 +575,12 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
             stopShadowBurnSound(unit);
             return;
         }
+        if (unit.isGarrisoned) {
+            unit.shadowBurnTimer = 0;
+            unit.shadowCurseTimer = 0;
+            stopShadowBurnSound(unit);
+            return;
+        }
 
         if (unit.type === SHADOW_FLAME_TYPE && unit.currentMana < unit.maxMana) {
             unit.currentMana = Math.min(
@@ -601,7 +627,7 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
 
     function startShadowFlameCurse(unit) {
         for (const defender of units) {
-            if (defender.hp <= 0 || defender.isMarkedForRemoval) continue;
+            if (defender.hp <= 0 || defender.isMarkedForRemoval || defender.isGarrisoned) continue;
             if (Math.hypot(unit.x - defender.x, unit.y - defender.y) <= SHADOW_CURSE_RANGE) {
                 defender.shadowCurseTimer = Math.max(defender.shadowCurseTimer, SHADOW_CURSE_DURATION);
             }
@@ -661,7 +687,8 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
     function startWindTornado(unit) {
         const victims = units
             .filter(defender => defender.hp > 0
-                && !defender.isMarkedForRemoval)
+                && !defender.isMarkedForRemoval
+                && !defender.isGarrisoned)
             .map(defender => {
                 const distance = Math.hypot(unit.x - defender.x, unit.y - defender.y);
                 return {
@@ -700,7 +727,7 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
 
         if (tornado.phase === 'pull') {
             for (const { defender, strength } of tornado.victims) {
-                if (defender.hp <= 0 || defender.isMarkedForRemoval || defender.type === 'champion') continue;
+                if (defender.hp <= 0 || defender.isMarkedForRemoval || defender.isGarrisoned || defender.type === 'champion') continue;
                 const dx = unit.x - defender.x;
                 const dy = unit.y - defender.y;
                 const distance = Math.hypot(dx, dy);
@@ -724,7 +751,7 @@ const ENEMY_CHAMPION_SPAWN_INTERVAL = 10;
             if (tornado.timer > 0) return;
 
             for (const { defender, strength } of tornado.victims) {
-                if (defender.hp <= 0 || defender.isMarkedForRemoval || defender.type === 'champion') continue;
+                if (defender.hp <= 0 || defender.isMarkedForRemoval || defender.isGarrisoned || defender.type === 'champion') continue;
                 const angle = Math.random() * Math.PI * 2;
                 const forceMultiplier = defender.type === 'mage'
                     ? WIND_ELEMENTAL_MAGE_FORCE_MULTIPLIER
@@ -931,6 +958,7 @@ const MAX_PROB_SPAWN_2 = 0.50;            // Maksymalna szansa na 2 (np. 50%)
     const units = [];
     const enemies = [];
     const projectiles = [];
+    let selectedArcherForGarrison = null;
     let score = 100; // Starting gold
     let mathScore = 0;
     let cheatsUsed = false;
@@ -965,19 +993,21 @@ let currentProbSpawn3 = BASE_PROB_SPAWN_3; // Inicjalizujemy wartością bazową
     // Near other globals like 'score', 'units', 'enemies'
 let currentChampionCost = CHAMPION_INITIAL_COST;
 let championExists = false;
-    let playerDifficulty = 1;
+    let playerDifficulty = 0;
     let recentAnswerPerformance = [];
     let currentQuestionStartedAt = Date.now();
 
     const BASE_INTERMISSION_DURATION = 30 * 60;
     const INITIAL_INTERMISSION_DURATION = 12 * 60;
-    const BASE_ENEMY_COUNT = 5;
-    const ENEMY_COUNT_INCREASE_PER_WAVE = 2;
+    const BASE_ENEMY_COUNT = 2;
+    const ENEMY_COUNT_INCREASE_PER_WAVE = 1;
     const BASE_SPAWN_INTERVAL = 360; // Frames (6 seconds at 60fps)
     const SPAWN_INTERVAL_DECREASE_PER_WAVE = 5; // Frames
     const MIN_SPAWN_INTERVAL = 180; // Minimum frames (3 seconds)
     const MIN_PLAYER_DIFFICULTY = 0;
     const MAX_PLAYER_DIFFICULTY = 4;
+    const CASTLE_DAMAGE_PROMOTION_BLOCK = 0.03;
+    const CASTLE_DAMAGE_DIFFICULTY_DROP = 0.08;
     const sndSpawnSuccess = new Audio('sounds/cash.mp3');
     const sndNoGold = new Audio('sounds/no-money.mp3');
     const sndEnemySpawn = new Audio('sounds/attack.mp3');
@@ -986,6 +1016,7 @@ let championExists = false;
     const sndArrowHit = new Audio('sounds/shoot-hit.mp3');
     const sndMageBounce = new Audio('sounds/push.mp3');
     const sndHealPulse = new Audio('sounds/heal.mp3?v=2'); // Keep this one short!
+    const sndLightning = new Audio('sounds/lightning.mp3');
     const sndMathCorrect = new Audio('sounds/correct-answer-sound.mp3');
     const sndMathIncorrect = new Audio('sounds/wrong-answer-sound.mp3');
     const sndWaveStart = new Audio('sounds/start-game.mp3');
@@ -1044,6 +1075,122 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
       maxHp: 30000,
       hp: 30000
     };
+    let castleHpAtWaveStart = castle.hp;
+    let lastWaveCastleDamage = 0;
+
+    function getGarrisonPosition(unit) {
+        const garrisonedArchers = units.filter(candidate => candidate.isGarrisoned);
+        const index = garrisonedArchers.indexOf(unit);
+        if (index < 0) return null;
+
+        const columns = 5;
+        const row = Math.floor(index / columns);
+        const column = index % columns;
+        const columnsInRow = Math.min(columns, garrisonedArchers.length - row * columns);
+        const castleTop = castle.y - castle.height / 2;
+        return {
+            x: castle.x + (column - (columnsInRow - 1) / 2) * 34,
+            y: castleTop + 21 + row * 29
+        };
+    }
+
+    function drawUnitMagicRing(unit, opacity) {
+        const phase = gameNow() / 900;
+        const outerRadius = unit.radius * 2.15;
+        const innerRadius = unit.radius * 1.72;
+        ctx.save();
+        ctx.translate(unit.x, unit.y);
+        ctx.globalAlpha = opacity;
+        ctx.lineCap = 'round';
+
+        ctx.strokeStyle = 'rgba(255, 230, 150, 0.72)';
+        ctx.shadowColor = '#f3c969';
+        ctx.shadowBlur = 4;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerRadius, phase, Math.PI * 1.55 + phase);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, outerRadius, Math.PI * 1.7 + phase, Math.PI * 2.38 + phase);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 250, 220, 0.88)';
+        ctx.shadowBlur = 3;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, innerRadius, -phase * 1.35, Math.PI * 2 - phase * 1.35);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#fff7cf';
+        ctx.strokeStyle = 'rgba(243, 201, 105, 0.95)';
+        ctx.lineWidth = 1;
+        const symbolSize = Math.max(1.8, unit.radius * 0.186);
+        for (let i = 0; i < 8; i++) {
+            const angle = i * Math.PI / 4 + phase * 0.55;
+            const symbolX = Math.cos(angle) * innerRadius;
+            const symbolY = Math.sin(angle) * innerRadius;
+            ctx.save();
+            ctx.translate(symbolX, symbolY);
+            ctx.rotate(angle + Math.PI / 4);
+            ctx.beginPath();
+            ctx.moveTo(0, -symbolSize);
+            ctx.lineTo(symbolSize * 0.79, 0);
+            ctx.lineTo(0, symbolSize);
+            ctx.lineTo(-symbolSize * 0.79, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+
+    function handleBattlefieldClick(event) {
+        const bounds = canvas.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
+        const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+        const garrisonedArcher = units.find(unit => {
+            if (!unit.isGarrisoned) return false;
+            const position = getGarrisonPosition(unit);
+            return position && Math.hypot(x - position.x, y - position.y) <= unit.radius * 2;
+        });
+
+        if (garrisonedArcher) {
+            garrisonedArcher.isGarrisoned = false;
+            garrisonedArcher.x = garrisonedArcher.garrisonReturnX;
+            garrisonedArcher.y = garrisonedArcher.garrisonReturnY;
+            garrisonedArcher.target = null;
+            selectedArcherForGarrison = null;
+            return;
+        }
+
+        const castleLeft = castle.x - castle.width / 2;
+        const castleRight = castle.x + castle.width / 2;
+        const castleTop = castle.y - castle.height / 2;
+        const castleBottom = castle.y + castle.height / 2;
+        if (selectedArcherForGarrison
+            && units.includes(selectedArcherForGarrison)
+            && x >= castleLeft
+            && x <= castleRight
+            && y >= castleTop
+            && y <= castleBottom) {
+            selectedArcherForGarrison.garrisonReturnX = selectedArcherForGarrison.x;
+            selectedArcherForGarrison.garrisonReturnY = selectedArcherForGarrison.y;
+            selectedArcherForGarrison.isGarrisoned = true;
+            selectedArcherForGarrison.target = null;
+            selectedArcherForGarrison.bounceVelX = 0;
+            selectedArcherForGarrison.bounceVelY = 0;
+            selectedArcherForGarrison = null;
+            return;
+        }
+
+        selectedArcherForGarrison = units
+            .filter(unit => unit.type === 'archer' && !unit.isGarrisoned && !unit.isMarkedForRemoval)
+            .find(unit => Math.hypot(x - unit.x, y - unit.y) <= Math.max(unit.radius * 2, 18)) ?? null;
+    }
+    canvas.addEventListener('click', handleBattlefieldClick);
 
 	    // --- START ADDITION: Army Count Display Function ---
     function updateArmyCountDisplay() {
@@ -1295,43 +1442,6 @@ if (sndChampionAttack.length !== NUM_CHAMPION_ATTACK_SOUNDS) {
       drawGameBar(barX, barY, barWidth, barHeight, healthRatio, healthBarColor(healthRatio));
     }
 
-    function drawChampionHand(x, y, angle, size) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-
-        ctx.fillStyle = '#70462f';
-        ctx.strokeStyle = '#392d2b';
-        ctx.lineWidth = 1;
-        ctx.fillRect(-size * 1.15, -size * .52, size * .58, size * 1.04);
-        ctx.strokeRect(-size * 1.15, -size * .52, size * .58, size * 1.04);
-
-        ctx.beginPath();
-        ctx.moveTo(-size * .58, -size * .7);
-        ctx.lineTo(size * .2, -size * .7);
-        ctx.lineTo(size * .2, -size);
-        ctx.lineTo(size * .48, -size);
-        ctx.lineTo(size * .48, -size * .7);
-        ctx.lineTo(size * .78, -size * .7);
-        ctx.lineTo(size * .78, -size * .92);
-        ctx.lineTo(size * 1.04, -size * .92);
-        ctx.lineTo(size * 1.04, -size * .3);
-        ctx.lineTo(size * 1.28, -size * .08);
-        ctx.lineTo(size * 1.12, size * .58);
-        ctx.lineTo(size * .75, size * .78);
-        ctx.lineTo(-size * .42, size * .7);
-        ctx.closePath();
-        ctx.fillStyle = '#e5ad58';
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#f7d985';
-        ctx.fillRect(-size * .36, -size * .48, size * .26, size * .2);
-        ctx.fillRect(size * .02, -size * .48, size * .26, size * .2);
-        ctx.fillRect(size * .4, -size * .48, size * .26, size * .2);
-        ctx.restore();
-    }
-
 // --- Champion Spawning Function ---
 function spawnChampion({ free = false } = {}) {
     if (!gameRunning) return;
@@ -1402,7 +1512,7 @@ function updateChampionButtonDisplay() {
         if (difficultyMeter) {
             difficultyMeter.dataset.level = String(playerDifficulty);
             difficultyMeter.setAttribute('aria-valuenow', String(playerDifficulty));
-            difficultyMeter.setAttribute('aria-valuetext', `${difficultyNames[playerDifficulty]}; adapts to answer accuracy and speed each round`);
+            difficultyMeter.setAttribute('aria-valuetext', `${difficultyNames[playerDifficulty]}; adapts to answer performance and castle health each round`);
             difficultyMeter.querySelectorAll('span').forEach((segment, index) => {
                 segment.classList.toggle('is-active', index <= playerDifficulty);
             });
@@ -1431,20 +1541,25 @@ function updateChampionButtonDisplay() {
     }
 
     function adjustDifficultyForRound() {
-        if (recentAnswerPerformance.length === 0) return;
-
-        const accuracy = recentAnswerPerformance.filter(answer => answer.isCorrect).length
-            / recentAnswerPerformance.length;
-        const averageTime = recentAnswerPerformance.reduce((total, answer) => total + answer.elapsedMs, 0)
-            / recentAnswerPerformance.length;
+        const castleDamageRatio = lastWaveCastleDamage / castle.maxHp;
+        lastWaveCastleDamage = 0;
         const previousDifficulty = playerDifficulty;
 
-        if (accuracy >= 0.8 && averageTime <= 5000) {
-            playerDifficulty = Math.min(MAX_PLAYER_DIFFICULTY, playerDifficulty + 2);
-        } else if (accuracy >= 0.6 && averageTime <= 10000) {
-            playerDifficulty = Math.min(MAX_PLAYER_DIFFICULTY, playerDifficulty + 1);
-        } else if (accuracy < 0.6 || averageTime >= 20000) {
+        if (castleDamageRatio >= CASTLE_DAMAGE_DIFFICULTY_DROP) {
             playerDifficulty = Math.max(MIN_PLAYER_DIFFICULTY, playerDifficulty - 1);
+        } else if (recentAnswerPerformance.length > 0) {
+            const accuracy = recentAnswerPerformance.filter(answer => answer.isCorrect).length
+                / recentAnswerPerformance.length;
+            const averageTime = recentAnswerPerformance.reduce((total, answer) => total + answer.elapsedMs, 0)
+                / recentAnswerPerformance.length;
+
+            if (castleDamageRatio < CASTLE_DAMAGE_PROMOTION_BLOCK
+                && accuracy >= 0.8
+                && averageTime <= 10000) {
+                playerDifficulty = Math.min(MAX_PLAYER_DIFFICULTY, playerDifficulty + 1);
+            } else if (accuracy < 0.6 || averageTime >= 20000) {
+                playerDifficulty = Math.max(MIN_PLAYER_DIFFICULTY, playerDifficulty - 1);
+            }
         }
 
         recentAnswerPerformance = [];
@@ -1621,7 +1736,9 @@ function updateChampionButtonDisplay() {
         this.target = null;
         this.cooldown = 0; // For attacks/abilities
 	this.rallyMultiplier = 1; // Default damage multiplier
+	this.rallySpeedMultiplier = 1; // Default movement speed multiplier
 	this.isRallyBuffed = false; // <<< ADD THIS
+        this.isGarrisoned = false;
 	this.isMarkedForRemoval = false; // Flag to mark unit for cleanup
 	this.isEnemy = isElementalEnemyType(type) || type === 'enemy_champion';
         this.spriteTile = isElementalEnemyType(type)
@@ -1727,33 +1844,16 @@ function updateChampionButtonDisplay() {
             ? 6.6
             : isElementalEnemyType(this.type) ? 5 : 2.5);
         // Body
-          // --- START ADDITION: Draw Rally Buff Fading Aura ---
-        if (this.isRallyBuffed && this.rallyBuffTimer > 0) {
-            // Calculate progress based on the UNIT'S timer
-            // Progress goes 1 down to 0 as timer decreases
-            const rallyProgress = this.rallyBuffTimer / CHAMPION_RALLY_DURATION;
-            // Opacity fades from 0.5 down to 0.2 (same as Champion's aura)
-            const rallyOpacity = 0.2 + rallyProgress * 0.3;
-            // Use fixed color or make slightly different from Champion's?
-            ctx.fillStyle = `rgba(255, 215, 0, ${rallyOpacity})`; // Fading Gold aura fill
-
-            ctx.beginPath();
-            // Draw slightly larger than the unit's radius
-            ctx.arc(this.x, this.y, this.radius * 1.4, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        // --- END ADDITION ---
-	
         const teamRingColor = this.isEnemy
             ? 'rgba(255, 104, 112, .9)'
-            : this.type === 'champion' ? 'rgba(243, 201, 105, .95)'
-                : this.type === 'mage' ? 'rgba(117, 190, 255, .5)' : 'rgba(117, 190, 255, .9)';
+            : this.type === 'champion' ? 'rgba(243, 201, 105, 0)'
+            : this.type === 'mage' ? 'rgba(117, 190, 255, .5)' : 'rgba(117, 190, 255, .9)';
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius * 1.45, 0, Math.PI * 2);
         ctx.fillStyle = this.isEnemy
             ? 'rgba(255, 104, 112, .16)'
-            : this.type === 'champion' ? 'rgba(243, 201, 105, .18)'
-                : this.type === 'mage' ? 'rgba(117, 190, 255, .06)' : 'rgba(117, 190, 255, .14)';
+            : this.type === 'champion' ? 'rgba(243, 201, 105, 0)'
+            : this.type === 'mage' ? 'rgba(117, 190, 255, .06)' : 'rgba(117, 190, 255, .14)';
         ctx.fill();
         ctx.strokeStyle = teamRingColor;
         ctx.lineWidth = this.type === 'mage' ? 1.5 : 2;
@@ -1771,6 +1871,17 @@ function updateChampionButtonDisplay() {
             ctx.lineWidth = 1;
             ctx.stroke();
         }
+        if (this === selectedArcherForGarrison) {
+            ctx.save();
+            ctx.strokeStyle = '#fff2a8';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius * 2.2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
         drawShadowBurnEffect(ctx, this);
 
         if (this.shadowBurnTimer > 0 || this.shadowCurseTimer > 0) {
@@ -1886,6 +1997,14 @@ function updateChampionButtonDisplay() {
             }
             if (this.bounceCooldown > 0) { this.bounceCooldown--; }
             if (this.fireballInterceptCooldown > 0) this.fireballInterceptCooldown--;
+            if (this.lightningCooldown > 0) this.lightningCooldown--;
+            if (this.lightningActive) {
+                this.lightningTimer--;
+                if (this.lightningTimer <= 0) {
+                    this.lightningTimer = 0;
+                    this.lightningActive = false;
+                }
+            }
             if (this.shockwaveActive) {
                 this.shockwaveTimer--;
                 if (this.shockwaveTimer <= 0) {
@@ -1893,6 +2012,40 @@ function updateChampionButtonDisplay() {
                     this.shockwaveActive = false;
                 }
             }
+        }
+
+        if (this.isGarrisoned && this.type === 'archer') {
+            const garrisonPosition = getGarrisonPosition(this);
+            if (garrisonPosition) {
+                this.x = garrisonPosition.x;
+                this.y = garrisonPosition.y;
+            }
+            this.pixemithIsMoving = false;
+            if (this.isRallyBuffed) {
+                this.rallyBuffTimer--;
+                if (this.rallyBuffTimer <= 0) {
+                    this.isRallyBuffed = false;
+                    this.rallyMultiplier = 1;
+                    this.rallySpeedMultiplier = 1;
+                    this.rallyBuffTimer = 0;
+                }
+            }
+            let nearestTarget = null;
+            let nearestDistance = Infinity;
+            for (const enemy of enemies) {
+                if (enemy.hp <= 0 || enemy.isMarkedForRemoval) continue;
+                const distance = Math.hypot(enemy.x - castle.x, enemy.y - castle.y);
+                if (distance <= this.range && distance < nearestDistance) {
+                    nearestTarget = enemy;
+                    nearestDistance = distance;
+                }
+            }
+            this.target = nearestTarget;
+            if (nearestTarget) {
+                this.targetAngle = Math.atan2(nearestTarget.y - this.y, nearestTarget.x - this.x);
+                this.shoot(nearestTarget);
+            }
+            return;
         }
 
         // --- Determine Movement Intention (targetDX/DY) ---
@@ -1956,6 +2109,7 @@ function updateChampionButtonDisplay() {
             if (this.rallyBuffTimer <= 0) {
                 this.isRallyBuffed = false; // Buff expired
                 this.rallyMultiplier = 1; // Reset multiplier
+                this.rallySpeedMultiplier = 1; // Reset movement speed
                 this.rallyBuffTimer = 0; // Ensure timer is 0
             }
         }
@@ -2094,6 +2248,8 @@ function updateChampionButtonDisplay() {
             // --- Mage Logic ---
             // NOTE: Core state updates (mana regen, cooldowns, shockwave timer) happen at the start of Unit.update
 
+            this.triggerLowHealthLightning();
+
             // --- STATE TRANSITION: Should we ENTER the 'Waiting for Full Mana' state? ---
             // Check if mana just dropped below threshold AND we are not already waiting
             if (!this.isFleeingOOM && this.currentMana < this.lowManaThreshold) {
@@ -2199,8 +2355,9 @@ function updateChampionButtonDisplay() {
             const normalDY = targetDY + separationDY;
             const normalDist = Math.hypot(normalDX, normalDY);
             if (normalDist > 0) {
-                moveX += (normalDX / normalDist) * this.speed;
-                moveY += (normalDY / normalDist) * this.speed;
+                const rallySpeed = this.speed * this.rallySpeedMultiplier;
+                moveX += (normalDX / normalDist) * rallySpeed;
+                moveY += (normalDY / normalDist) * rallySpeed;
             }
         }
 
@@ -2228,7 +2385,7 @@ function updateChampionButtonDisplay() {
         let minDist = Infinity;
         let nearest = null;
         for (const t of targets) {
-            if (t.hp <= 0) continue; // Ignore dead targets
+            if (t.hp <= 0 || t.isGarrisoned) continue; // Ignore dead units and garrisoned archers
             const d = this.distanceTo(t);
             if (d < minDist) {
                 minDist = d;
@@ -2263,7 +2420,7 @@ function updateChampionButtonDisplay() {
 
            attack(target) {
         // Check if attack is possible (cooldown ready, valid target with HP)
-        if (this.cooldown <= 0 && target && target.hp > 0) {
+        if (this.cooldown <= 0 && target && target.hp > 0 && !target.isGarrisoned) {
             if (isElementalEnemyType(this.type)) playElementalEnemyAttackAnimation(this);
 	    // --- ADD LOG ---
           if (this.type === 'enemy_champion' || target.type === 'enemy_champion' || this.type === 'champion' || target.type === 'champion') {
@@ -2349,7 +2506,7 @@ function updateChampionButtonDisplay() {
       }
 
       shoot(target) {
-        if (this.cooldown <= 0 && target && target.hp > 0) {
+        if (this.cooldown <= 0 && target && target.hp > 0 && !target.isGarrisoned) {
           projectiles.push(new Projectile(this.x, this.y, target, this.projectileDamage, this)); // Pass damage and owner
           this.cooldown = this.attackCooldown;
           startPixemithAction(this, target);
@@ -2535,7 +2692,9 @@ remove() {
                 // Count how many valid targets are within the TRIGGER range
                 for (const target of targetsToCheck) { // Loop through ALL potential targets
                     // Check if target is alive AND close enough
-                    if (target.hp > 0 && this.distanceTo(target) < CHAMPION_SLAM_TRIGGER_RANGE) {
+                    if (target.hp > 0
+                        && !target.isGarrisoned
+                        && this.distanceTo(target) < CHAMPION_SLAM_TRIGGER_RANGE) {
                         enemiesInRangeCount++; // Increment the counter
                     }
                     // DO NOT break the loop here - we need the total count
@@ -2597,7 +2756,11 @@ remove() {
              if (this.isEnemy) {
                  const castleDist = this.distanceTo(castle);
                  if (castleDist <= this.range) {
-                     if (castle.hp > 0) { castle.hp -= (this.attackDamage * 0.5); /* Champ less effective vs castle? */ if(castle.hp <= 0) gameOver(); }
+                     if (castle.hp > 0) {
+                         castle.hp -= this.attackDamage * 0.5;
+                         startPixemithAction(this, castle);
+                         if (castle.hp <= 0) gameOver();
+                     }
                      targetDX = 0; targetDY = 0;
                  } else { // Move towards castle
                      const dx = castle.x - this.x;
@@ -2638,13 +2801,20 @@ remove() {
         const normalDY = targetDY + separationDY;
         const normalDist = Math.hypot(normalDX, normalDY);
         if (normalDist > 0) {
-            moveX = (normalDX / normalDist) * this.speed; // Apply speed scaling
-            moveY = (normalDY / normalDist) * this.speed;
+            const rallySpeed = this.speed * this.rallySpeedMultiplier;
+            moveX = (normalDX / normalDist) * rallySpeed; // Apply speed scaling
+            moveY = (normalDY / normalDist) * rallySpeed;
         }
 
         // Apply final calculated movement
         this.x += moveX;
         this.y += moveY;
+        if (pixemithSprites[this.type]) {
+            this.pixemithIsMoving = Math.hypot(moveX, moveY) > 0.01;
+            if (this.pixemithIsMoving && gameNow() - (this.pixemithActionStartedAt ?? -Infinity) >= 400) {
+                this.pixemithDirectionRow = pixemithDirectionRow(moveX, moveY);
+            }
+        }
 
         // --- Post-Movement Actions ---
         this.enforceBounds();
@@ -2653,7 +2823,7 @@ remove() {
     // --- Standard Attack (Overrides Unit.attack if needed, but logic is similar) ---
     attack(target) {
         // Uses the standard Unit cooldown timer 'this.cooldown'
-        if (this.cooldown <= 0 && target && target.hp > 0) {
+        if (this.cooldown <= 0 && target && target.hp > 0 && !target.isGarrisoned) {
             const oldHp = target.hp;
             // Apply base damage (rallyMultiplier is applied in Unit class potentially)
             // Assuming Unit.attack handles rallyMultiplier, otherwise add '* this.rallyMultiplier'
@@ -2662,6 +2832,7 @@ remove() {
             target.impactColor = this.isEnemy ? '#ff858a' : '#fff0ad';
             target.impactAngle = Math.atan2(target.y - this.y, target.x - this.x);
             this.cooldown = this.attackCooldownBase; // Reset basic attack cooldown
+            startPixemithAction(this, target);
 
 	    // --- START ADDITION: Trigger Punch Animation ---
                 // Only trigger if not already punching
@@ -2735,6 +2906,7 @@ remove() {
             // Don't buff self, don't buff enemy champs (redundant check now), check range
             if (unit !== this && !(unit instanceof Champion) && this.distanceTo(unit) < CHAMPION_RALLY_RANGE) {
                 unit.rallyMultiplier = 1 + CHAMPION_RALLY_BUFF_PERCENT;
+                unit.rallySpeedMultiplier = 1 + CHAMPION_RALLY_SPEED_PERCENT;
                 unit.isRallyBuffed = true;
                 unit.rallyBuffTimer = CHAMPION_RALLY_DURATION;
                 this.rallyBuffAppliedTo.add(unit);
@@ -2748,6 +2920,7 @@ remove() {
         this.rallyBuffAppliedTo.forEach(unit => {
             if (unit) { // Check if unit still exists
                 unit.rallyMultiplier = 1; // Reset multiplier
+                unit.rallySpeedMultiplier = 1; // Reset movement speed
 		unit.isRallyBuffed = false; // <<< RESET FLAG
                  // Remove visual indicator?
             }
@@ -2767,7 +2940,7 @@ remove() {
         // --- END MODIFICATION ---
 
         for (const target of targetsToSlam) {
-            if (target.hp <= 0) continue;
+            if (target.hp <= 0 || target.isGarrisoned) continue;
 
             const dist = this.distanceTo(target);
             if (dist < CHAMPION_SLAM_EFFECT_RANGE) {
@@ -2804,99 +2977,7 @@ remove() {
 
     // --- Draw Champion (Override Unit.draw) ---
     draw() {
-        // 1. Draw the base unit (circle, HP bar) using Unit's draw method
-        super.draw(); // Calls Unit.prototype.draw()
-
-        // --- Draw Champion Specifics ---
-        const fistRadius = this.radius * 0.38;
-        const fistOffsetX = this.radius * 1.3;
-	const fistAngleOffset = Math.PI / 2.5;
-
-	// --- START MODIFICATION: Calculate Fist Positions using Angle ---
-        // Left Fist Position
-        const leftFistAngle = this.targetAngle + fistAngleOffset;
-        const leftFistX = this.x + Math.cos(leftFistAngle) * fistOffsetX;
-        const leftFistY = this.y + Math.sin(leftFistAngle) * fistOffsetX;
-
-        // Right Fist Position
-        const rightFistAngle = this.targetAngle - fistAngleOffset;
-        const rightFistX = this.x + Math.cos(rightFistAngle) * fistOffsetX;
-        const rightFistY = this.y + Math.sin(rightFistAngle) * fistOffsetX;
-        // --- END MODIFICATION ---
-
-	// --- START FIX: Initialize draw positions BEFORE animation check ---
-            let drawLeftFistX = leftFistX;
-            let drawLeftFistY = leftFistY;
-            let drawRightFistX = rightFistX;
-            let drawRightFistY = rightFistY;
-            // --- END FIX ---
-
-	// --- START MODIFICATION: Animate Punching Fist ---
-            if (this.isLeftFistPunching || this.isRightFistPunching) {
-                // Calculate animation progress: 0 -> 1 (extend), 1 -> 0 (retract)
-                const halfDuration = this.fistPunchDuration / 2;
-                let punchProgress = 0;
-                if (this.fistPunchTimer > halfDuration) {
-                    // Extending phase (timer goes from Duration down to halfDuration)
-                    punchProgress = 1.0 - (this.fistPunchTimer - halfDuration) / halfDuration;
-                } else {
-                    // Retracting phase (timer goes from halfDuration down to 0)
-                    punchProgress = this.fistPunchTimer / halfDuration;
-                }
-                punchProgress = Math.max(0, Math.min(1, punchProgress)); // Clamp between 0 and 1
-
-                // Calculate extension offset along the target direction
-                const offsetX = Math.cos(this.targetAngle) * this.fistPunchExtension * punchProgress;
-                const offsetY = Math.sin(this.targetAngle) * this.fistPunchExtension * punchProgress;
-
-                // Apply offset to the punching fist
-                if (this.isLeftFistPunching) {
-                    drawLeftFistX += offsetX;
-                    drawLeftFistY += offsetY;
-                } else if (this.isRightFistPunching) {
-                    drawRightFistX += offsetX;
-                    drawRightFistY += offsetY;
-                }
-            }
-            // --- END MODIFICATION ---
-	    
-        const crownWidth = this.radius * 1.4;
-        const crownHeight = this.radius * .82;
-        const crownBaseY = this.y - this.radius - 14;
-        const crownTopY = crownBaseY - crownHeight;
-        const crownLeft = this.x - crownWidth / 2;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(crownLeft, crownBaseY);
-        ctx.lineTo(crownLeft + crownWidth * .1, crownTopY + crownHeight * .42);
-        ctx.lineTo(this.x - crownWidth * .22, crownBaseY - crownHeight * .35);
-        ctx.lineTo(this.x, crownTopY);
-        ctx.lineTo(this.x + crownWidth * .22, crownBaseY - crownHeight * .35);
-        ctx.lineTo(crownLeft + crownWidth * .9, crownTopY + crownHeight * .42);
-        ctx.lineTo(crownLeft + crownWidth, crownBaseY);
-        ctx.closePath();
-        const crownGradient = ctx.createLinearGradient(0, crownTopY, 0, crownBaseY);
-        crownGradient.addColorStop(0, '#fff0ad');
-        crownGradient.addColorStop(.5, '#f3c969');
-        crownGradient.addColorStop(1, '#bb792e');
-        ctx.fillStyle = crownGradient;
-        ctx.strokeStyle = '#583b1a';
-        ctx.lineWidth = 1.4;
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff0ad';
-        ctx.fillRect(crownLeft + 1, crownBaseY - 2, crownWidth - 2, 2);
-        ctx.fillStyle = '#cf5262';
-        ctx.fillRect(this.x - 1.5, crownTopY + crownHeight * .56, 3, 3);
-        ctx.fillStyle = '#84baff';
-        ctx.fillRect(crownLeft + crownWidth * .2, crownBaseY - crownHeight * .2, 2, 2);
-        ctx.fillRect(crownLeft + crownWidth * .8 - 2, crownBaseY - crownHeight * .2, 2, 2);
-        ctx.restore();
-
-        drawChampionHand(drawLeftFistX, drawLeftFistY, this.targetAngle, fistRadius * 1.35);
-        drawChampionHand(drawRightFistX, drawRightFistY, this.targetAngle, fistRadius * 1.35);
-
+        super.draw();
     } // End of draw()
 
 } // End of Champion Class
@@ -2943,6 +3024,15 @@ remove() {
         this.fireballInterceptCooldown = 0;
         this.healManaCost = 0.8; // Cost per successful heal tick applied
         this.lowManaThreshold = this.healManaCost; // Flee if mana is below this
+        this.lightningCooldownMax = 600; // 10 seconds at 60 FPS
+        this.lightningCooldown = 0;
+        this.lightningActive = false;
+        this.lightningTimer = 0;
+        this.lightningDuration = 36;
+        this.lightningFrameCount = 6;
+        this.lightningSpriteIndex = 0;
+        this.lightningTargetX = 0;
+        this.lightningTargetY = 0;
       }
 
       // Called BY the base Unit.update() method specifically for mages
@@ -3079,6 +3169,43 @@ remove() {
           }
       }
 
+      triggerLowHealthLightning() {
+          if (this.lightningCooldown > 0
+              || this.hp > this.maxHp * 0.30
+              || this.hp <= 0
+              || this.isMarkedForRemoval) return;
+
+          let target = null;
+          let closestDistance = 220;
+          for (const enemy of enemies) {
+              if (enemy.hp <= 0 || enemy.isMarkedForRemoval) continue;
+              const distance = this.distanceTo(enemy);
+              if (distance < closestDistance) {
+                  target = enemy;
+                  closestDistance = distance;
+              }
+          }
+          if (!target) return;
+
+          this.lightningCooldown = this.lightningCooldownMax;
+          this.lightningActive = true;
+          this.lightningTimer = this.lightningDuration;
+          this.lightningSpriteIndex = Math.random() < 0.5 ? 0 : 1;
+          this.lightningTargetX = target.x;
+          this.lightningTargetY = target.y;
+          playSound(sndLightning);
+
+          for (const enemy of enemies) {
+              if (enemy.hp <= 0 || enemy.isMarkedForRemoval) continue;
+              if (Math.hypot(enemy.x - target.x, enemy.y - target.y) <= 55) {
+                  enemy.hp -= enemy === target ? 100 : 50;
+                  enemy.damageFlashTimer = FLASH_DURATION;
+                  enemy.impactColor = '#cfeaff';
+                  enemy.impactAngle = Math.atan2(enemy.y - target.y, enemy.x - target.x);
+              }
+          }
+      }
+
      performBounce() {
 	  // --- START MANA CHECK ---
           if (this.currentMana < this.bounceManaCost) {
@@ -3156,7 +3283,7 @@ remove() {
       }
 
       update() {
-        if (this.target.hp <= 0 || !this.target) {
+        if (!this.target || this.target.hp <= 0 || this.target.isGarrisoned) {
           this.done = true; // Target died or disappeared
           return;
         }
@@ -3296,7 +3423,7 @@ remove() {
 
       update() {
         this.tryInterceptByMage();
-        if (!this.target || this.target.hp <= 0) {
+        if (!this.target || this.target.hp <= 0 || this.target.isGarrisoned) {
           this.done = true;
           return;
         }
@@ -3647,19 +3774,19 @@ remove() {
     function getWavePlan(waveNumber) {
         const difficultyProgress = playerDifficulty / MAX_PLAYER_DIFFICULTY;
         const enemyCount = Math.max(
-            3,
+            2,
             Math.ceil((BASE_ENEMY_COUNT + (waveNumber - 1) * ENEMY_COUNT_INCREASE_PER_WAVE)
-                * (0.6 + difficultyProgress * 0.4))
+                * (0.65 + difficultyProgress * 0.35))
         );
         const isChampionWave = waveNumber > 0 && waveNumber % ENEMY_CHAMPION_SPAWN_INTERVAL === 0;
         const regularEnemyCount = enemyCount - Number(isChampionWave);
-        const windElementalCount = regularEnemyCount > 0
+        const windElementalCount = playerDifficulty > MIN_PLAYER_DIFFICULTY && regularEnemyCount > 0
             ? Math.min(
                 regularEnemyCount,
                 Math.max(1, Math.floor(regularEnemyCount * (0.25 + difficultyProgress * 0.08)))
             )
             : 0;
-        const shadowFlameCount = waveNumber % 2 === 0
+        const shadowFlameCount = playerDifficulty >= 2 && waveNumber % 2 === 0
             ? Math.min(
                 1 + Math.floor(playerDifficulty / MAX_PLAYER_DIFFICULTY),
                 Math.max(0, regularEnemyCount - windElementalCount)
@@ -3804,6 +3931,7 @@ remove() {
   function startNextWave() {
     currentWave++; // Zwiększ numer bieżącej fali
     adjustDifficultyForRound();
+    castleHpAtWaveStart = castle.hp;
     waveState = 'SPAWNING'; // Zmień stan na spawnowanie
     playSound(sndWaveStart); // Odtwórz dźwięk startu fali
 
@@ -3889,7 +4017,7 @@ remove() {
             } else {
                 // --- Regular Enemy Spawn Logic (Check for Multi-Spawn) ---
                 // Only apply multi-spawn chance if the current wave meets the threshold
-                if (currentWave >= WAVE_MULTI_SPAWN_START) {
+                if (currentWave >= WAVE_MULTI_SPAWN_START && playerDifficulty >= 2) {
                     const randomChance = Math.random(); // Generate a random number [0, 1)
 
                     // Check against the CURRENT probabilities (which are updated in startNextWave)
@@ -3972,6 +4100,7 @@ remove() {
             }
 
             // --- Transition back to INTERMISSION ---
+            lastWaveCastleDamage = Math.max(0, castleHpAtWaveStart - castle.hp);
             waveState = 'INTERMISSION';                 // Change state
             const difficultyProgress = playerDifficulty / MAX_PLAYER_DIFFICULTY;
             waveTimer = Math.round(BASE_INTERMISSION_DURATION * (1.3 - difficultyProgress * 0.3));
@@ -4271,6 +4400,13 @@ remove() {
         if (!gameRunning) return; // Prevent multiple calls
         console.log("GAME OVER");
         gameRunning = false; // Stop game logic
+        if (castle.hp <= 0) {
+            for (let index = units.length - 1; index >= 0; index--) {
+                if (units[index].isGarrisoned) units.splice(index, 1);
+            }
+            selectedArcherForGarrison = null;
+            updateArmyCountDisplay();
+        }
 	playSound(sndGameOver);
 
 	const correctAnswerOverlay = document.getElementById('correctAnswerOverlay');
@@ -4452,6 +4588,12 @@ remove() {
                 ctx.restore();
             }
 
+            if (unit instanceof Champion) {
+                drawUnitMagicRing(unit, 0.42);
+            } else if (unit.isRallyBuffed && unit.rallyBuffTimer > 0) {
+                drawUnitMagicRing(unit, 0.34);
+            }
+
             if (unit instanceof Mage && unit.isFleeingOOM) {
                 const progress = unit.manaChargeAnimTimer / unit.manaChargeAnimDuration;
                 const pulseFactor = (Math.sin(progress * Math.PI * 2 - Math.PI / 2) + 1) / 2;
@@ -4460,6 +4602,32 @@ remove() {
                 ctx.beginPath();
                 ctx.arc(unit.x, unit.y, currentRadius, 0, Math.PI * 2);
                 if (currentRadius > 1) ctx.fill();
+            }
+
+            if (unit instanceof Mage && unit.lightningActive && unit.lightningTimer > 0) {
+                const sprite = mageLightningSprites[unit.lightningSpriteIndex];
+                if (sprite && sprite.complete && sprite.naturalWidth) {
+                    const progress = 1 - unit.lightningTimer / unit.lightningDuration;
+                    const frame = Math.min(
+                        unit.lightningFrameCount - 1,
+                        Math.floor(progress * unit.lightningFrameCount)
+                    );
+                    const frameWidth = 64;
+                    const frameHeight = 64;
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.globalAlpha = 0.82 + (1 - progress) * 0.18;
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.shadowColor = '#effcff';
+                    ctx.shadowBlur = 10;
+                    ctx.drawImage(
+                        sprite,
+                        frame * frameWidth, 0, frameWidth, frameHeight,
+                        unit.lightningTargetX - 64, unit.lightningTargetY - 96,
+                        128, 128
+                    );
+                    ctx.restore();
+                }
             }
 
             if (unit instanceof Champion && unit.slamAnimActive && unit.slamAnimTimer > 0) {
